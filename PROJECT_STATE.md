@@ -91,7 +91,7 @@ Four separate low-volume sessions at e5299b4, unchanged production sources from 
 
 ## Current Task
 
-Phase 2 bounded evaluation merged via PR #18 at 80d4cf0, Issue #17 closed. Active #19: mandatory owner-operated manual CLI end-to-end lifecycle demonstration. Production frozen; owner manually collects, preserves, replays, filters and inspects evidence and outputs. Stop before GUI/productization until explicit owner approval. No additional comparative capture or performance campaign required for this milestone.
+Owner completed manual CLI demonstration and authorized release preparation. Manual session: 16867 verified/replayed records, 2321 nodes/9544 edges, zero reported losses, 0.109 s filtered replay; screenshot/timeline matched four memfd tokens 216–219, three observed successes and one attempt without success (failed by independent workload). Unlinked workload succeeded; graph identity still to be inspected at final qualification. #19 manual gate accepted for progression. Active #20 backend freeze, branch release/v0.1-backend-freeze, baseline 3f05c3c (production unchanged since 80d4cf0). Gate A validated at 24034c3: all four targeted userspace regression suites passed; native smoke on x86_64 7.0.0-44-generic passed 27/27 logical hooks, 60/60 per-CPU attachments, 28/28 workload assertions and both strict replays (713/713 records, 27 nodes, 661 edges, zero reported instrumented losses or corruptions/gaps/short records). DOT/JSON/timeline exports byte-identical, original evidence and manifest hashes unchanged. Selected descriptor relationships matched raw events and graph, including CLONE_FILES child 18134. Owner terminal log reviewed; raw artifacts not independently inspected. Evidence SHA256 3adf98e52c39b2a69f5f62ca9e36b16b7e7f6fd757ed618bcbc84b01fcb3aa39; manifest 5d7aadc6690ccfc53b8146416f06f765676640d0845df8c73642fc097fc8630a. PR #21 awaiting owner merge; then gate B operational hardening. No further backend changes absent a demonstrated blocker. See RELEASE_ROADMAP.md.
 
 ## Outstanding Release Work
 
@@ -121,7 +121,7 @@ Keep raw evidence and generated artifacts private and out of Git. Preserve previ
 3. Review source and raw measurements; distinguish measured facts, assumptions and limitations.
 4. Never equate clean persistence with complete capture or a rendered graph with correct reconstruction.
 5. Record decisions and unresolved limitations; update this file when the active task changes.
-6. GUI development remains out of scope.
+6. GUI development begins only after backend freeze and operational packaging gates pass.
 
 ## Role Delegation
 
