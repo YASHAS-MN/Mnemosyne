@@ -1268,7 +1268,7 @@ FILE *prov_open_safe_export(const char *filepath, bool allow_overwrite, int *out
         flags |= O_EXCL;
     }
 
-    int fd = open(filepath, flags, 0644);
+    int fd = open(filepath, flags, 0600);
     if (fd < 0) {
         if (out_err) *out_err = -errno;
         return NULL;
@@ -1303,7 +1303,8 @@ int prov_engine_export_dot(const char *filepath)
     }
 
     render_graph_dot(f, &full_graph);
-    int err = (fflush(f) != 0 || ferror(f) != 0 || fclose(f) != 0) ? -EIO : 0;
+    int err = (fflush(f) != 0 || ferror(f) != 0) ? -EIO : 0;
+    if (fclose(f) != 0) err = -EIO;
     prov_graph_free(&full_graph);
     return err;
 }
@@ -1326,7 +1327,8 @@ int prov_engine_export_json(const char *filepath)
     }
 
     render_graph_json(f, &full_graph);
-    int err = (fflush(f) != 0 || ferror(f) != 0 || fclose(f) != 0) ? -EIO : 0;
+    int err = (fflush(f) != 0 || ferror(f) != 0) ? -EIO : 0;
+    if (fclose(f) != 0) err = -EIO;
     prov_graph_free(&full_graph);
     return err;
 }
@@ -1349,7 +1351,8 @@ int prov_engine_export_filtered_dot(const char *filepath, uint32_t target_pid, u
     }
 
     render_graph_dot(f, &filtered);
-    int err = (fflush(f) != 0 || ferror(f) != 0 || fclose(f) != 0) ? -EIO : 0;
+    int err = (fflush(f) != 0 || ferror(f) != 0) ? -EIO : 0;
+    if (fclose(f) != 0) err = -EIO;
     prov_graph_free(&filtered);
     return err;
 }
@@ -1372,7 +1375,8 @@ int prov_engine_export_filtered_json(const char *filepath, uint32_t target_pid, 
     }
 
     render_graph_json(f, &filtered);
-    int err = (fflush(f) != 0 || ferror(f) != 0 || fclose(f) != 0) ? -EIO : 0;
+    int err = (fflush(f) != 0 || ferror(f) != 0) ? -EIO : 0;
+    if (fclose(f) != 0) err = -EIO;
     prov_graph_free(&filtered);
     return err;
 }
@@ -1617,7 +1621,8 @@ int prov_engine_export_timeline(const char *filepath, uint32_t target_pid, uint6
         }
     }
 
-    int err = (fflush(f) != 0 || ferror(f) != 0 || fclose(f) != 0) ? -EIO : 0;
+    int err = (fflush(f) != 0 || ferror(f) != 0) ? -EIO : 0;
+    if (fclose(f) != 0) err = -EIO;
     prov_graph_free(&filtered);
     return err;
 }
