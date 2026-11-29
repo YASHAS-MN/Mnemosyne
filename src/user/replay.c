@@ -351,7 +351,11 @@ int main(int argc, char *argv[]) {
         /* Continue verifying the input after a graph failure, but never mutate
          * or publish the incomplete graph. Keep ingestion counts separate. */
         if (!reconstruction_error) {
-            prov_engine_process_event(&ev);
+            /* Physical record position, not sequence-derived: recovery mode can have gaps. */
+            uint64_t byte_offset = sizeof(struct evidence_file_header) +
+                (reader.stats.records_verified - 1) *
+                (sizeof(struct evidence_record_frame) + sizeof(struct event));
+            prov_engine_process_record(&ev, frame.seq_num, byte_offset);
             reconstruction_error = prov_engine_get_error();
             if (reconstruction_error) {
                 fprintf(stderr, "[ERROR] Graph reconstruction failed at record %llu: %s; suppressing graph exports.\n",
