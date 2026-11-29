@@ -157,6 +157,10 @@ Reconstruct provenance graphs offline from the saved `.evid` file without requir
 - `-q, --quiet`: Suppress per-interval progress output.
 - `-h, --help`: Display help and options.
 
+## Desktop investigation (research preview)
+
+Run `python3 tools/investigator.py` as your normal account. Requires Python 3.10+ and Tk; see [Investigator guide](docs/investigator.md) for the offline workflow and scope.
+
 ## Running Tests
 
 Execute the integrated pipeline test and component test suites:
