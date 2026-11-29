@@ -204,7 +204,7 @@ def analyze(args):
         out = Path(tempfile.mkdtemp(prefix="analysis-", dir=case))
         print(f"Analysis: {out}", flush=True)
         cmd = [str(REPLAY), str(case / "session.evid"), "--strict",
-               "--summary-json", str(out / "summary.json"),
+               "--incoming", "--summary-json", str(out / "summary.json"),
                "--timeline", str(out / "timeline.md")]
         if args.pid or args.token:
             cmd += ["--filtered-dot", str(out / "graph.dot"),
@@ -228,7 +228,7 @@ def analyze(args):
         summary_path = out / "summary.json"
         private_file(summary_path)
         summary = json.loads(summary_path.read_text(encoding="utf-8"))
-        require(summary.get("status") == "OK" and summary.get("manifest_verified") is True
+        require(isinstance(summary, dict) and summary.get("status") == "OK" and summary.get("manifest_verified") is True
                 and summary.get("persistence_verified") is True,
                 "Replay summary does not establish verified persistence.")
         for name in ("graph.dot", "graph.json", "timeline.md"):
