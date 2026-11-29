@@ -201,7 +201,8 @@ class Investigator:
             if ok:
                 self.graph, summary, out = value
                 self.case_text.set(str(out.parent))
-                loss = summary.get("telemetry_capture_status", "Unknown completeness")
+                loss = ("zero reported instrumented losses" if summary.get("telemetry_loss_free") is True
+                        else summary.get("telemetry_capture_status", "Unknown completeness"))
                 self.integrity.set(f"Persistence verified | Capture: {loss} | Input hashes unchanged during replay")
                 self.counts.set(f"Records verified/replayed: {summary.get('records_verified')}/{summary.get('records_replayed')}"
                                 f"  ·  Nodes: {len(self.graph.nodes)}  ·  Edges: {len(self.graph.edges)}")
@@ -261,6 +262,9 @@ class Investigator:
         if self.nodes.exists(key):
             self.nodes.selection_set(key)
             self.nodes.see(key)
+        else:
+            for item in self.nodes.selection():
+                self.nodes.selection_remove(item)
         self.draw()
 
     def edge_move(self, delta):
