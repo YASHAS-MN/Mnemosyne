@@ -101,6 +101,8 @@ make clean
 
 ## Usage
 
+For the initial release's private case workflow, see [Manual case operations](docs/operations.md). The wrapper provides preflight, foreground capture and strict offline replay; the underlying CLI remains available below.
+
 ### Step 1: Capture Forensic Telemetry (`build/loader`)
 
 Start the capture agent with root privileges. By default, it captures kernel events into `ephimtrace.evid`:
