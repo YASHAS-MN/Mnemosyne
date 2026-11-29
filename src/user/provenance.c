@@ -957,7 +957,7 @@ static int render_graph_dot(FILE *f, const struct prov_graph *g)
                        "label=\"Process\\nPID: %u (PPID: %u)\\nComm: %s\\n%s\\n%s\\n[%s]\"];\n",
                     node->id, node->proc.pid, node->proc.ppid, esc_buf1,
                     start_str, exit_str,
-                    node->proc.is_alive ? "ALIVE" : "DEAD");
+                    node->proc.is_alive ? "EXIT NOT OBSERVED" : "DEAD");
             break;
         }
 
@@ -969,7 +969,7 @@ static int render_graph_dot(FILE *f, const struct prov_graph *g)
                     node->id, (unsigned long long)node->memfd.object_token, esc_buf1,
                     (unsigned long long)node->memfd.inode_no,
                     (unsigned long long)node->memfd.dev_id,
-                    node->memfd.is_destroyed ? "DESTROYED" : "ACTIVE");
+                    node->memfd.is_destroyed ? "DESTROYED" : "DESTRUCTION NOT OBSERVED");
             break;
 
         case NODE_FS_OBJECT:
@@ -980,7 +980,7 @@ static int render_graph_dot(FILE *f, const struct prov_graph *g)
                     node->id, esc_buf1,
                     (unsigned long long)node->fs.inode_no,
                     (unsigned long long)node->fs.dev_id,
-                    node->fs.is_unlinked ? "UNLINKED" : "ACTIVE");
+                    node->fs.is_unlinked ? "UNLINKED" : "UNLINK NOT OBSERVED");
             break;
 
         case NODE_NET_ENDPOINT:
@@ -1030,7 +1030,7 @@ static int render_graph_dot(FILE *f, const struct prov_graph *g)
             }
 
             case EDGE_MEMFD_WRITE:
-                fprintf(f, "    \"%s\" -> \"%s\" [label=\"write(off=%lld, bytes=%llu)\\n@%llu ns\", color=\"#D84315\", fontcolor=\"#D84315\"];\n",
+                fprintf(f, "    \"%s\" -> \"%s\" [label=\"write_attempt(off=%lld, requested_bytes=%llu)\\n@%llu ns\", color=\"#D84315\", fontcolor=\"#D84315\"];\n",
                         edge->src->id, edge->dst->id,
                         (long long)edge->attr.write.offset,
                         (unsigned long long)edge->attr.write.bytes,
@@ -1083,6 +1083,7 @@ static int render_graph_json(FILE *f, const struct prov_graph *g)
 
     fprintf(f, "{\n");
     fprintf(f, "  \"version\": \"1.0\",\n");
+    fprintf(f, "  \"semantics\": {\"write_bytes\": \"requested_not_confirmed\", \"process_comm\": \"last_recorded_label\", \"lifecycle_flags\": \"observations_not_current_state\", \"timestamps\": \"kernel_relative_ns\"},\n");
     fprintf(f, "  \"node_count\": %zu,\n", g->node_count);
     fprintf(f, "  \"edge_count\": %zu,\n", g->edge_count);
 
@@ -1415,6 +1416,7 @@ int prov_engine_export_timeline(const char *filepath, uint32_t target_pid, uint6
     fprintf(f, "- **Correlated Nodes**: %zu\n", filtered.node_count);
     fprintf(f, "- **Chronological Events**: %zu\n\n", filtered.edge_count);
 
+    fprintf(f, "This is a correlated graph-edge timeline, not a complete raw event log. Process labels are last recorded labels, not historical names at each event. Timestamps are kernel-relative nanoseconds. Write sizes are requested, not confirmed. A filter can include related objects.\n\n");
     fprintf(f, "## Chronological Event Log\n\n");
 
     char esc_buf1[512];
@@ -1467,7 +1469,7 @@ int prov_engine_export_timeline(const char *filepath, uint32_t target_pid, uint6
 
         case EDGE_MEMFD_WRITE:
             escape_string(edge->dst->memfd.name, esc_buf1, sizeof(esc_buf1));
-            fprintf(f, "- `[%llu ns]` `[MEMFD_WRITE]` Process %u (%s) -> write() -> Memfd '%s' (Token: %llu, Offset: %lld, Bytes: %llu)\n",
+            fprintf(f, "- `[%llu ns]` `[MEMFD_WRITE]` Process %u (%s) -> write_attempt() -> Memfd '%s' (Token: %llu, Offset: %lld, Requested bytes: %llu)\n",
                     (unsigned long long)ts, src_pid, src_comm, esc_buf1,
                     (unsigned long long)edge->dst->memfd.object_token,
                     (long long)edge->attr.write.offset,
@@ -1477,7 +1479,7 @@ int prov_engine_export_timeline(const char *filepath, uint32_t target_pid, uint6
         case EDGE_MEMFD_EXEC_ATTEMPT:
             escape_string(edge->attr.exec_attempt.filename, esc_buf1, sizeof(esc_buf1));
             escape_string(edge->dst->memfd.name, esc_buf2, sizeof(esc_buf2));
-            fprintf(f, "- `[%llu ns]` `[MEMFD_EXEC_ATTEMPT]` Process %u (%s) -> execveat() -> Memfd '%s' (Token: %llu, Target: %s)\n",
+            fprintf(f, "- `[%llu ns]` `[MEMFD_EXEC_ATTEMPT]` Process %u (%s) -> exec_attempt() -> Memfd '%s' (Token: %llu, Target: %s)\n",
                     (unsigned long long)ts, src_pid, src_comm, esc_buf2,
                     (unsigned long long)edge->dst->memfd.object_token, esc_buf1);
             break;
@@ -1566,7 +1568,7 @@ int prov_engine_export_timeline(const char *filepath, uint32_t target_pid, uint6
 
         case EDGE_MEMFD_WRITE:
             escape_string(edge->dst->memfd.name, esc_buf1, sizeof(esc_buf1));
-            fprintf(f, "| %llu | MEMFD_WRITE | Process %u (%s) | write() | Memfd %llu | Name: %s, Offset: %lld, Bytes: %llu |\n",
+            fprintf(f, "| %llu | MEMFD_WRITE | Process %u (%s) | write_attempt() | Memfd %llu | Name: %s, Offset: %lld, Requested bytes: %llu |\n",
                     (unsigned long long)ts, src_pid, src_comm,
                     (unsigned long long)edge->dst->memfd.object_token, esc_buf1,
                     (long long)edge->attr.write.offset,
@@ -1576,7 +1578,7 @@ int prov_engine_export_timeline(const char *filepath, uint32_t target_pid, uint6
         case EDGE_MEMFD_EXEC_ATTEMPT:
             escape_string(edge->attr.exec_attempt.filename, esc_buf1, sizeof(esc_buf1));
             escape_string(edge->dst->memfd.name, esc_buf2, sizeof(esc_buf2));
-            fprintf(f, "| %llu | MEMFD_EXEC_ATTEMPT | Process %u (%s) | execveat() | Memfd %llu | Target: %s, Name: %s |\n",
+            fprintf(f, "| %llu | MEMFD_EXEC_ATTEMPT | Process %u (%s) | exec_attempt() | Memfd %llu | Target: %s, Name: %s |\n",
                     (unsigned long long)ts, src_pid, src_comm,
                     (unsigned long long)edge->dst->memfd.object_token, esc_buf1, esc_buf2);
             break;
