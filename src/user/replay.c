@@ -95,7 +95,7 @@ struct replay_config {
 
 static void print_usage(const char *prog_name) {
     printf("Usage: %s [OPTIONS] <evidence_file.evid>\n\n", prog_name);
-    printf("EphimTrace Offline Provenance Reconstruction Utility.\n");
+    printf("MNEMOSYNE Offline Provenance Reconstruction Utility.\n");
     printf("Reconstructs forensic provenance graphs offline from immutable binary evidence\n");
     printf("without requiring eBPF programs, kernel hooks, or root privileges.\n\n");
     printf("Options:\n");
@@ -556,7 +556,7 @@ int main(int argc, char *argv[]) {
 
     /* Print Structured Reconstruction Summary */
     printf("\n=================================================================\n");
-    printf("         EphimTrace Provenance Reconstruction Summary            \n");
+    printf("         MNEMOSYNE Provenance Reconstruction Summary            \n");
     printf("=================================================================\n");
     printf("Evidence File:             %s\n", cfg.evid_path);
     printf("Session Target PID:        %u\n", reader.header.target_pid);

@@ -1,3 +1,11 @@
+# MNEMOSYNE — current project state
+
+Formerly EphimTrace. Owner accepted GPL-2.0-only and CLI + self-contained HTML. Prior project state below is historical; older branch and product names refer to original checkpoints.
+
+PR #30 merged and main synchronized at b3d6916. Licensed candidate c7e6f5f passed package and corresponding-source checks. New MNEMOSYNE identity implemented on release/v0.1-mnemosyne; fresh package build, exact-package installed qualification, and BTF provenance verification pending. No public release published. Legacy 3D GUI removed from current source tree. Historical research retained at stable paths, marked archived. No history rewrite or remote branch deletion. Existing evidence format unchanged. Low-level default filenames and format magic remain unchanged for compatibility.
+
+---
+
 # EphimTrace — Project State
 
 Last updated: 2026-11-28
