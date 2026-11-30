@@ -1,3 +1,3 @@
 #!/bin/sh
 # Installed runtime is owned by root; do not execute from a mutable checkout.
-exec /usr/bin/python3 -E -s -B /usr/lib/mnemosyne/tools/mnemosyne.py "$@"
+exec /usr/bin/python3 -E -s -B /usr/lib/mnemosyne-forensics/tools/mnemosyne.py "$@"

@@ -33,26 +33,26 @@ make CC=gcc CLANG=clang-16 \
     "BPF_CFLAGS=-O2 -g -target bpf -D__TARGET_ARCH_x86 -I src/bpf -I/usr/include/x86_64-linux-gnu -I/usr/include -fdebug-prefix-map=$work/source=/usr/src/mnemosyne" \
     build/monitor.bpf.o build/loader build/replay
 stage="$work/pkg"
-runtime="$stage/usr/lib/mnemosyne"
-doc="$stage/usr/share/doc/mnemosyne"
+runtime="$stage/usr/lib/mnemosyne-forensics"
+doc="$stage/usr/share/doc/mnemosyne-forensics"
 install -d -m 0755 "$runtime/build" "$runtime/tools/report_assets" "$stage/usr/bin" "$doc" "$stage/DEBIAN"
 install -m 0755 build/loader build/replay "$runtime/build/"
 install -m 0644 build/monitor.bpf.o "$runtime/build/"
 install -m 0644 tools/mnemosyne.py tools/inference.py tools/report.py "$runtime/tools/"
 install -m 0644 tools/report_assets/report.html tools/report_assets/style.css tools/report_assets/viewer.js "$runtime/tools/report_assets/"
-install -m 0755 packaging/mnemosyne "$stage/usr/bin/mnemosyne"
+install -m 0755 packaging/mnemosyne-forensics "$stage/usr/bin/mnemosyne-forensics"
 install -m 0644 README.md RELEASE_ROADMAP.md docs/operations.md docs/report.md docs/install.md docs/release-notes.md "$doc/"
 install -m 0644 packaging/copyright "$doc/copyright"
 install -m 0644 LICENSE THIRD_PARTY_NOTICES.md "$doc/"
 # dpkg-shlibdeps computes actual minimum versions on the build host.
 mkdir -p debian
 cat > debian/control <<'CONTROL'
-Source: mnemosyne
+Source: mnemosyne-forensics
 Section: utils
 Priority: optional
 Maintainer: MNEMOSYNE project <noreply@github.com>
 
-Package: mnemosyne
+Package: mnemosyne-forensics
 Architecture: amd64
 Description: Linux forensic readiness research preview
 CONTROL
@@ -61,7 +61,7 @@ deps=$(dpkg-shlibdeps -O -e"$runtime/build/loader" -e"$runtime/build/replay")
 deps=$(printf '%s' "$deps" | sed 's/^shlibs:Depends=//')
 [[ -n $deps ]] || die "No shared-library dependencies returned."
 cat > "$stage/DEBIAN/control" <<CONTROL
-Package: mnemosyne
+Package: mnemosyne-forensics
 Version: 0.1.0
 Section: utils
 Priority: optional
@@ -82,19 +82,19 @@ CONTROL
 chmod 0644 "$doc/build-info.txt" "$stage/DEBIAN/control"
 find "$stage" -type d -exec chmod 0755 {} +
 find "$stage" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
-deb="$output/mnemosyne_0.1.0_amd64.deb"
+deb="$output/mnemosyne-forensics_0.1.0_amd64.deb"
 dpkg-deb --root-owner-group --build "$stage" "$deb"
 cp "$doc/build-info.txt" "$output/BUILD-INFO.txt"
 # Explicit corresponding-source scope: all inputs to the production build,
 # installed Python/viewer and packaging scripts. Exclude legacy GUI bundles
 # and tracked research artifacts, which are not inputs to the shipped product.
-source_archive="$output/mnemosyne_0.1.0_source.tar.gz"
+source_archive="$output/mnemosyne-forensics_0.1.0_source.tar.gz"
 git -C "$root" archive --format=tar --prefix=mnemosyne-0.1.0/ "$commit" \
     LICENSE THIRD_PARTY_NOTICES.md Makefile README.md RELEASE_ROADMAP.md \
     src packaging tools/mnemosyne.py tools/inference.py tools/report.py tools/report_assets \
     docs/install.md docs/operations.md docs/report.md docs/release-notes.md | gzip -n > "$source_archive"
 chmod 0600 "$deb" "$output/BUILD-INFO.txt" "$source_archive"
-(cd "$output" && sha256sum mnemosyne_0.1.0_amd64.deb mnemosyne_0.1.0_source.tar.gz BUILD-INFO.txt > SHA256SUMS)
+(cd "$output" && sha256sum mnemosyne-forensics_0.1.0_amd64.deb mnemosyne-forensics_0.1.0_source.tar.gz BUILD-INFO.txt > SHA256SUMS)
 python3 packaging/check-deb.py "$output"
 printf '\nCandidate: %s\n' "$output"
 printf 'Local qualification only; do not publish before final release approval and third-party provenance verification.\n'

@@ -7,12 +7,12 @@ import pathlib
 import subprocess
 import tarfile
 
-PACKAGE = "mnemosyne_0.1.0_amd64.deb"
-SOURCE = "mnemosyne_0.1.0_source.tar.gz"
+PACKAGE = "mnemosyne-forensics_0.1.0_amd64.deb"
+SOURCE = "mnemosyne-forensics_0.1.0_source.tar.gz"
 SOURCE_REQUIRED = {"LICENSE", "THIRD_PARTY_NOTICES.md", "Makefile", "README.md", "RELEASE_ROADMAP.md",
     "src/bpf/monitor.bpf.c", "src/bpf/vmlinux.h", "src/user/loader.c",
     "src/user/replay.c", "src/user/provenance.c", "src/user/provenance.h", "src/user/evidence_io.h",
-    "packaging/build-deb.sh", "packaging/check-deb.py", "packaging/copyright", "packaging/mnemosyne",
+    "packaging/build-deb.sh", "packaging/check-deb.py", "packaging/copyright", "packaging/mnemosyne-forensics",
     "tools/mnemosyne.py", "tools/inference.py", "tools/report.py",
     "tools/report_assets/report.html", "tools/report_assets/style.css", "tools/report_assets/viewer.js",
     "docs/install.md", "docs/operations.md", "docs/report.md", "docs/release-notes.md"}
@@ -89,7 +89,7 @@ def check(folder):
         require(bool(commit) and tf.pax_headers.get("comment") == commit,
                 "Source archive commit does not match build metadata")
     field = lambda key: run("dpkg-deb", "-f", str(package), key).decode().strip()
-    require(field("Package") == "mnemosyne", "Wrong package name")
+    require(field("Package") == "mnemosyne-forensics", "Wrong package name")
     require(field("Version") == "0.1.0", "Wrong version")
     require(field("Architecture") == "amd64", "Wrong architecture")
     deps = field("Depends")
