@@ -108,6 +108,14 @@ struct prov_edge_attr {
   };
 };
 
+/* Replay-local references into the original evidence, not kernel ABI fields. */
+struct prov_record_ref {
+  uint64_t seq_num;
+  uint64_t byte_offset;
+  uint32_t event_type;
+  bool known;
+};
+
 /* Forward declarations */
 struct prov_edge;
 
@@ -120,6 +128,7 @@ struct prov_node {
     struct prov_node_fs fs;
     struct prov_node_net net;
   };
+  struct prov_record_ref state_record; /* Last observed terminal lifecycle transition. */
   struct prov_edge *out_edges;   /* Adjacency list for outbound edges */
   struct prov_edge *in_edges;    /* Adjacency list for inbound edges */
   struct prov_node *next_hash;   /* Next in hash bucket */
@@ -132,6 +141,7 @@ struct prov_edge {
   struct prov_node *src;
   struct prov_node *dst;
   struct prov_edge_attr attr;
+  struct prov_record_ref record;
   struct prov_edge *next_out;    /* Next in src's adjacency list */
   struct prov_edge *next_in;     /* Next in dst's in-edges list */
   struct prov_edge *next_global; /* Next in global edge list */
@@ -209,6 +219,8 @@ struct event {
 /* Engine API */
 int prov_engine_init(void);
 void prov_engine_process_event(const struct event *e);
+void prov_engine_process_record(const struct event *e, uint64_t seq_num,
+                                uint64_t byte_offset);
 /* Sticky reconstruction error, cleared only by initialization. */
 int prov_engine_get_error(void);
 int prov_engine_export_dot(const char *filepath);

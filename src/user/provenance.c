@@ -36,6 +36,7 @@ static int g_search_mode = 0; /* 0 = incoming adjacency (default), 1 = outgoing 
 static uint64_t g_unresolved_proc_seq = 0;
 /* Sticky ingestion error: a partial graph must never be exported as complete. */
 static int g_prov_error = 0;
+static struct prov_record_ref g_current_record;
 
 /* FNV-1a hash function */
 static inline uint32_t hash_str(const char *str)
@@ -111,6 +112,7 @@ static void unregister_active_proc(uint32_t pid)
 int prov_engine_init(void)
 {
     g_prov_error = 0;
+    g_current_record = (struct prov_record_ref){0};
     g_node_buckets = calloc(PROV_HASH_SIZE, sizeof(struct prov_node *));
     if (!g_node_buckets) {
         g_prov_error = -ENOMEM;
@@ -369,6 +371,7 @@ struct prov_edge *prov_add_edge(struct prov_node *src, struct prov_node *dst, en
     }
 
     edge->type = type;
+    edge->record = g_current_record;
     edge->src = src;
     edge->dst = dst;
     if (attr)
@@ -475,6 +478,7 @@ void prov_engine_process_event(const struct event *e)
         struct prov_node *proc = prov_upsert_process(e->pid, e->start_time_ns, e->ppid, e->name);
         if (proc && e->reserved) {
             proc->proc.is_alive = false;
+            proc->state_record = g_current_record;
             proc->proc.exit_code = -1;
             proc->proc.exit_code_known = false;
             unregister_active_proc(e->pid);
@@ -641,8 +645,10 @@ void prov_engine_process_event(const struct event *e)
         if (e->object_token != 0) {
             struct prov_node *memfd = prov_upsert_memfd(e->object_token, e->pid, e->start_time_ns,
                                                         e->name, e->inode_no, e->dev_id);
-            if (memfd)
+            if (memfd) {
                 memfd->memfd.is_destroyed = true;
+                memfd->state_record = g_current_record;
+            }
         }
         break;
     }
@@ -664,8 +670,10 @@ void prov_engine_process_event(const struct event *e)
 
         if (fs_id_valid) {
             struct prov_node *fs = prov_upsert_fs(e->inode_no, e->dev_id, e->mnt_ns_id, path);
-            if (fs && e->ret_val == 0)
+            if (fs && e->ret_val == 0) {
                 fs->fs.is_unlinked = true;
+                fs->state_record = g_current_record;
+            }
 
             struct prov_edge_attr attr = {
                 .timestamp_ns = e->timestamp_ns,
@@ -701,6 +709,21 @@ void prov_engine_process_event(const struct event *e)
     default:
         break;
     }
+}
+
+void prov_engine_process_record(const struct event *e, uint64_t seq_num,
+                                uint64_t byte_offset)
+{
+    if (!e)
+        return;
+    g_current_record = (struct prov_record_ref){
+        .seq_num = seq_num,
+        .byte_offset = byte_offset,
+        .event_type = e->type,
+        .known = true,
+    };
+    prov_engine_process_event(e);
+    g_current_record = (struct prov_record_ref){0};
 }
 
 /* Helpers for DOT and JSON escaping */
@@ -1096,6 +1119,12 @@ static int render_graph_json(FILE *f, const struct prov_graph *g)
         struct prov_node *node = g->nodes[i];
         fprintf(f, "    {\n");
         fprintf(f, "      \"id\": \"%s\",\n", node->id);
+        if (node->state_record.known)
+            fprintf(f, "      \"state_record\": {\"seq_num\": %llu, \"byte_offset\": %llu, \"event_type\": %u},\n",
+                    (unsigned long long)node->state_record.seq_num,
+                    (unsigned long long)node->state_record.byte_offset, node->state_record.event_type);
+        else
+            fprintf(f, "      \"state_record\": null,\n");
         switch (node->type) {
         case NODE_PROCESS:
             escape_string(node->proc.comm, esc_buf1, sizeof(esc_buf1));
@@ -1160,6 +1189,12 @@ static int render_graph_json(FILE *f, const struct prov_graph *g)
             fprintf(f, "      \"src\": \"%s\",\n", edge->src->id);
             fprintf(f, "      \"dst\": \"%s\",\n", edge->dst->id);
             fprintf(f, "      \"timestamp_ns\": %llu,\n", (unsigned long long)edge->attr.timestamp_ns);
+            if (edge->record.known)
+                fprintf(f, "      \"record\": {\"seq_num\": %llu, \"byte_offset\": %llu, \"event_type\": %u},\n",
+                        (unsigned long long)edge->record.seq_num,
+                        (unsigned long long)edge->record.byte_offset, edge->record.event_type);
+            else
+                fprintf(f, "      \"record\": null,\n");
 
             switch (edge->type) {
             case EDGE_FORK:
