@@ -23,7 +23,7 @@
   }
   const PAGE = 50, NODE_CAP = 24, GROUP_CAP = 48;
   let activeFinding = findings[0]?.id || "", activeNode = "";
-  let selection = [], pages = {finding: 0, timeline: 0, entity: 0};
+  let selection = [], selectedBundle = null, previewBundle = null, pages = {finding: 0, timeline: 0, entity: 0};
   let bounds = [0, 0, 1000, 640], view = bounds.slice(), drag = null;
 
   function el(tag, text, cls) {
@@ -175,22 +175,55 @@
   function clearSelection() {
     $("selection-label").textContent = "Select a node or relationship.";
     $("selection-detail").textContent = "";
+    selectedBundle = previewBundle = null;
+    updateBundleHighlight();
     $("expand-node").disabled = true;
     $("selection-timeline").disabled = true;
   }
   function selectNode(key) {
     activeNode = key;
     selection = [];
+    selectedBundle = previewBundle = null;
+    updateBundleHighlight();
     $("selection-label").textContent = label(key);
     $("selection-detail").textContent = jsonText(nodeDetails(ns.get(key)));
     $("expand-node").disabled = false;
     $("selection-timeline").disabled = false;
   }
+  function updateBundleHighlight() {
+    const current = previewBundle ?? selectedBundle;
+    for (const item of document.querySelectorAll("[data-bundle]")) {
+      const active = current !== null && item.dataset.bundle === current;
+      item.classList.toggle("bundle-highlight", active);
+      item.classList.toggle("bundle-dim", current !== null && !active);
+      if (item.tagName === "BUTTON") item.setAttribute("aria-pressed", String(item.dataset.bundle === selectedBundle));
+    }
+  }
+  function bundleTypes(group) {
+    const counts = new Map();
+    for (const i of group.indices) {
+      const type = es[i].type;
+      counts.set(type, (counts.get(type) || 0) + 1);
+    }
+    return [...counts].map(([type, count]) => shortType(type) + (count > 1 ? " ×" + count : ""));
+  }
+  function bindBundle(item, group) {
+    item.dataset.bundle = group.id;
+    const preview = () => { previewBundle = group.id; updateBundleHighlight(); };
+    const endPreview = () => { if (previewBundle === group.id) previewBundle = null; updateBundleHighlight(); };
+    item.addEventListener("pointerenter", preview);
+    item.addEventListener("pointerleave", endPreview);
+    item.addEventListener("focus", preview);
+    item.addEventListener("blur", endPreview);
+  }
   function selectGroup(group) {
-    selection = group.indices.slice();
+    selectedBundle = group.id;
+    selection = [...group.indices].sort((a,b) => rank.get(a)-rank.get(b));
+    updateBundleHighlight();
     $("selection-label").textContent = label(group.src) + " → " + label(group.dst);
     $("selection-detail").textContent = jsonText({
-      relationship: shortType(group.type), count: String(selection.length),
+      relationships: bundleTypes(group), count: String(selection.length),
+      supporting_count: String(group.supportCount),
       shown: String(Math.min(30, selection.length)), edges: selection.slice(0,30).map(edgeDetails),
       note: "All selected edges are available in the timeline."
     });
@@ -222,6 +255,9 @@
   function applyView() { $("network").setAttribute("viewBox", view.join(" ")); }
   function draw() {
     const svg = $("network"); svg.replaceChildren();
+    const list = $("relationship-list"); list.replaceChildren();
+    if (selection.length) { selection = []; clearSelection(); }
+    previewBundle = selectedBundle = null;
     const mode = $("graph-mode").value, type = $("graph-type").value;
     const directionEnabled = mode === "entity";
     $("direction").disabled = !directionEnabled;
@@ -234,16 +270,29 @@
     const groups = new Map(), keys = new Set();
     if (mode === "entity" && ns.has(activeNode)) keys.add(activeNode);
     for (const i of indices) {
-      const e = es[i], key = JSON.stringify([e.src,e.dst,e.type]);
+      const e = es[i], key = JSON.stringify([e.src,e.dst]);
       if (groups.has(key)) { groups.get(key).indices.push(i); continue; }
       const count = [...new Set([e.src,e.dst])].filter(k => !keys.has(k)).length;
       if (groups.size >= GROUP_CAP || keys.size + count > NODE_CAP) continue;
-      groups.set(key, {src:e.src, dst:e.dst, type:e.type, indices:[i]});
+      groups.set(key, {id:String(groups.size), src:e.src, dst:e.dst, indices:[i]});
       keys.add(e.src); keys.add(e.dst);
     }
+    for (const g of groups.values()) {
+      g.supportCount = g.indices.filter(i => preferred.has(i)).length;
+      const row = button("", () => selectGroup(g));
+      row.className = "relationship-row";
+      row.setAttribute("aria-pressed", "false");
+      row.append(el("strong", label(g.src) + " → " + label(g.dst)),
+        el("span", bundleTypes(g).join(" · "), "relationship-types"),
+        el("small", g.indices.length + " edge" + (g.indices.length === 1 ? "" : "s") +
+          " · " + g.supportCount + " supporting"));
+      bindBundle(row,g);
+      list.append(row);
+    }
+    if (!groups.size) list.append(el("p", "No matching relationships.", "muted"));
     const shown = [...groups.values()].reduce((n,g) => n + g.indices.length,0);
     $("graph-note").textContent = keys.size + " nodes · " + shown + "/" + indices.length +
-      " matching edges displayed in " + groups.size + " groups. " +
+      " matching edges displayed in " + groups.size + " directed bundles. " +
       (shown < indices.length ? "Drawing limit reached; narrow filters or use the timeline." : "No matching edge omitted.");
     if (!keys.size) {
       bounds = [0,0,1000,640]; view = bounds.slice(); applyView();
@@ -253,10 +302,10 @@
     // Type-separated two-column layout. Keep involved process generations distinct.
     const left = [...keys].filter(k => ns.get(k).type === "NODE_PROCESS");
     const right = [...keys].filter(k => ns.get(k).type !== "NODE_PROCESS");
-    const h = Math.max(540, Math.max(left.length,right.length) * 94 + 80);
+    const h = Math.max(540, Math.max(left.length,right.length) * 94 + 140);
     const w = 1000, pos = new Map();
     function place(list,x) {
-      list.forEach((k,i) => pos.set(k,{x,y:(i+1)*h/(list.length+1)}));
+      list.forEach((k,i) => pos.set(k,{x,y:70+(i+0.5)*(h-140)/list.length}));
     }
     place(left,220); place(right,780);
     bounds = [0,0,w,h]; view = bounds.slice(); applyView();
@@ -265,36 +314,33 @@
     marker.append(sv("path",{d:"M0 0 L8 4 L0 8 Z",fill:"#687d8f"})); defs.append(marker); svg.append(defs);
     svg.append(sv("text",{x:220,y:28,"text-anchor":"middle",fill:"#526575","font-size":13},"PROCESS GENERATIONS"),
       sv("text",{x:780,y:28,"text-anchor":"middle",fill:"#526575","font-size":13},"OBJECTS & ENDPOINTS"));
-    const parallel = new Map();
+    // One arrow per directed endpoint pair; no free-floating text labels.
+    // Reciprocal pairs use separate paths; the list exposes every type/count.
     for (const g of groups.values()) {
-      const k = JSON.stringify([g.src,g.dst].sort());
-      if (!parallel.has(k)) parallel.set(k,[]);
-      parallel.get(k).push(g);
-    }
-    for (const cluster of parallel.values()) cluster.forEach((g,j) => {
       const a=pos.get(g.src), b=pos.get(g.dst);
-      const offset=(j-(cluster.length-1)/2)*24;
-      let d, lx, ly;
+      const reciprocal=g.src!==g.dst && groups.has(JSON.stringify([g.dst,g.src]));
+      const offset=reciprocal?10:0;
+      let d;
       if (g.src === g.dst) {
-        d = "M "+(a.x-52)+" "+(a.y-30)+" C "+(a.x-150)+" "+(a.y-100)+" "+(a.x+150)+" "+(a.y-100)+" "+(a.x+52)+" "+(a.y-30);
-        lx=a.x; ly=a.y-79;
+        d = "M "+(a.x-52)+" "+(a.y-30)+" C "+(a.x-120)+" "+(a.y-90)+" "+(a.x+120)+" "+(a.y-90)+" "+(a.x+52)+" "+(a.y-30);
       } else if (a.x === b.x) {
-        const side=a.x<500?-1:1, x=a.x+side*115, bend=x+side*(63+j*18);
-        d="M "+x+" "+a.y+" C "+bend+" "+a.y+" "+bend+" "+b.y+" "+x+" "+b.y;
-        lx=bend; ly=(a.y+b.y)/2;
+        const side=a.x<500?-1:1, x=a.x+side*115, bend=x+side*(a.y<b.y?48:80);
+        d="M "+x+" "+(a.y-offset)+" C "+bend+" "+(a.y-offset)+" "+bend+" "+(b.y+offset)+" "+x+" "+(b.y+offset);
       } else {
         const dir=b.x>a.x?1:-1, x1=a.x+dir*115, x2=b.x-dir*115;
-        const mx=(x1+x2)/2, my=(a.y+b.y)/2+offset*2;
-        d="M "+x1+" "+a.y+" Q "+mx+" "+my+" "+x2+" "+b.y;
-        lx=mx; ly=(a.y+b.y)/2+offset-5;
+        const y1=a.y+dir*offset, y2=b.y+dir*offset;
+        const mx=(x1+x2)/2;
+        d="M "+x1+" "+y1+" C "+mx+" "+y1+" "+mx+" "+y2+" "+x2+" "+y2;
       }
-      const item=sv("g",{class:"relation","aria-label":shortType(g.type)+", "+g.indices.length+" relationships"});
-      const path=sv("path",{d,stroke:preferred.has(g.indices[0])?"#0b706b":"#687d8f","stroke-width":1.7,fill:"none","marker-end":"url(#arrow)"});
-      const hit=sv("path",{d,stroke:"transparent","stroke-width":15,fill:"none","pointer-events":"stroke"});
-      item.append(path,hit,sv("text",{x:lx,y:ly,"text-anchor":"middle"},shortType(g.type)+(g.indices.length>1?" ×"+g.indices.length:"")));
-      item.append(sv("title",{},label(g.src)+" → "+label(g.dst)+" | "+shortType(g.type)));
+      const description=label(g.src)+" → "+label(g.dst)+" | "+bundleTypes(g).join(" · ");
+      const item=sv("g",{class:"relation","aria-label":description});
+      const path=sv("path",{class:"bundle-line",d,stroke:g.supportCount?"#0b706b":"#687d8f",
+        "stroke-width":g.supportCount?2.4:1.6,fill:"none","marker-end":"url(#arrow)"});
+      const hit=sv("path",{d,stroke:"transparent","stroke-width":14,fill:"none","pointer-events":"stroke"});
+      item.append(path,hit,sv("title",{},description));
+      bindBundle(item,g);
       activate(item,()=>selectGroup(g)); svg.append(item);
-    });
+    }
     for (const [key,p] of pos) {
       const n=ns.get(key);
       const colors={NODE_PROCESS:["#e4eef9","#25588a"],NODE_MEMFD:["#fff0d9","#a85c13"],NODE_FS_OBJECT:["#efe6f8","#6f4897"]};
