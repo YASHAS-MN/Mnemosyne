@@ -1,14 +1,16 @@
-# EphimTrace (eBPF-Emphim-Trace)
+# MNEMOSYNE
+
+Formerly EphimTrace. The supported interface is the terminal CLI and self-contained offline HTML investigation report; the experimental 3D GUI has been retired. Historical research documents are indexed in [Research archive](docs/archive/README.md).
 
 A Linux forensic-readiness and offline provenance research tool for observed memory-backed and unlinked executable activity. Collection must be active when the relevant activity occurs. See [release scope and gates](RELEASE_ROADMAP.md).
 
 ## License
 
-Original EphimTrace work is open source under [GNU GPL version 2 only](LICENSE). Third-party materials retain their own terms; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The preview has no closed-source runtime or proprietary feature tier. The corresponding source archive will accompany the exact Debian binary release.
+Original MNEMOSYNE work is open source under [GNU GPL version 2 only](LICENSE). Third-party materials retain their own terms; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The preview has no closed-source runtime or proprietary feature tier. The corresponding source archive will accompany the exact Debian binary release.
 
 ## Architecture: Collection-First Decoupled Design
 
-EphimTrace employs a **collection-first decoupled architecture** (Model P) separating high-frequency kernel event capture from computational provenance graph reconstruction:
+MNEMOSYNE employs a **collection-first decoupled architecture** (Model P) separating high-frequency kernel event capture from computational provenance graph reconstruction:
 
 1. **Capture Agent (`build/loader`)**:
    - Privileged kernel interface (`CAP_BPF` / `root`).
@@ -84,7 +86,7 @@ EphimTrace employs a **collection-first decoupled architecture** (Model P) separ
 
 ## Installation (research preview candidate)
 
-For a local Debian-family amd64 package, see [Install and remove](docs/install.md). `bash packaging/build-deb.sh` builds and validates a fresh `.deb` from the committed checkout; public distribution awaits third-party provenance verification and final qualification. Installed usage: `ephimtrace doctor`, `ephimtrace capture`, `ephimtrace analyze <case-directory>`, `ephimtrace report <case-directory>`. See [candidate release notes](docs/release-notes.md).
+For a local Debian-family amd64 package, see [Install and remove](docs/install.md). `bash packaging/build-deb.sh` builds and validates a fresh `.deb` from the committed checkout; public distribution awaits third-party provenance verification and final qualification. Installed usage: `mnemosyne doctor`, `mnemosyne capture`, `mnemosyne analyze <case-directory>`, `mnemosyne report <case-directory>`. See [candidate release notes](docs/release-notes.md).
 
 ## Building
 
@@ -117,7 +119,7 @@ Start the capture agent with root privileges. By default, it captures kernel eve
 
 ```bash
 # Monitor system-wide and save evidence to custom path
-sudo ./build/loader -o /var/log/ephimtrace_session.evid
+sudo ./build/loader -o /var/log/mnemosyne_session.evid
 
 # Record target workload PID metadata with a 2 GiB storage bound
 sudo ./build/loader -p 12345 -b 2147483648 -o session_12345.evid
@@ -170,7 +172,7 @@ Reconstruct provenance graphs offline from the saved `.evid` file without requir
 Generate an offline interactive HTML report with reusable machine-readable findings and focused indicator graph:
 
 ```sh
-python3 tools/ephimtrace.py report <case-directory>
+python3 tools/mnemosyne.py report <case-directory>
 ```
 
 Open the printed report.html path in a modern browser. Verify derived artifacts with `sha256sum -c SHA256SUMS` inside the report directory. See [Offline investigation reports](docs/report.md) for scope and usage.
@@ -196,3 +198,5 @@ Execute the integrated pipeline test and component test suites:
 ## Interpretation and privacy
 
 Write sizes in graph JSON `bytes` are requested sizes, not verified returned bytes. Process names are last recorded labels; lifecycle booleans describe observed events rather than current live state. Timelines list correlated graph edges, not every raw record. PID/token filters can include related objects. Exact exec syscall and exit code may be unavailable. CRC32 is not cryptographic authentication. Keep evidence and derived outputs in private directories. See RELEASE_ROADMAP.md for residual coverage and threat-model limits.
+
+Legacy low-level binaries retain historical default export names for compatibility. Installed case operations use MNEMOSYNE and the new default case directory; existing evidence remains readable by explicit path.
