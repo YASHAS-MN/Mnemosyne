@@ -86,5 +86,6 @@ dpkg-deb --root-owner-group --build "$stage" "$deb"
 cp "$doc/build-info.txt" "$output/BUILD-INFO.txt"
 chmod 0600 "$deb" "$output/BUILD-INFO.txt"
 (cd "$output" && sha256sum ephimtrace_0.1.0_amd64.deb BUILD-INFO.txt > SHA256SUMS)
+python3 packaging/check-deb.py "$output"
 printf '\nCandidate: %s\n' "$output"
 printf 'Local qualification only; do not publish before release approval and license review.\n'
