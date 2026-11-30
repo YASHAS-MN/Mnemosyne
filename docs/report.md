@@ -1,6 +1,6 @@
 # Offline investigation reports
 
-EphimTrace v0.1 generates a portable, interactive HTML document and reusable structured findings. This is a derived analysis of a captured session, not a live detection service or a substitute for original evidence.
+MNEMOSYNE v0.1 generates a portable, interactive HTML document and reusable structured findings. This is a derived analysis of a captured session, not a live detection service or a substitute for original evidence.
 
 ## Generate
 
@@ -8,7 +8,7 @@ Use your normal account, from a trusted source/build checkout:
 
 ```sh
 make build/replay
-python3 tools/ephimtrace.py report "$HOME/ephimtrace-cases/case-tvhbfg9b"
+python3 tools/mnemosyne.py report "$HOME/mnemosyne-cases/case-XXXXXXXX"
 ```
 
 Replace the example case with the exact case path printed during capture. A prior `analysis-*` directory may also be supplied; it serves only as a case locator. The command always replays the original evidence in strict mode into a fresh private `report-*` directory; it never trusts a prior editable graph or overwrites its exports. It compares evidence, manifest and replay-binary SHA256 before/after generation.

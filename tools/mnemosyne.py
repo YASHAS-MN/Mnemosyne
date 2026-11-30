@@ -171,7 +171,7 @@ def capture(args):
               "Cap is not automatic stop/rotation.", flush=True)
         cmd = ["sudo", "--", str(LOADER), "--ring-buffer-mb", str(args.ring_mib),
                "--max-bytes", str(cap), "--output", str(evid)]
-        # Prevent inherited EphimTrace environment overrides.
+        # Prevent inherited MNEMOSYNE environment overrides.
         for key in ("EPHIM_RING_BUFFER_MB", "EPHIM_LOW_MEMORY", "EPHIM_QUIET"):
             os.environ.pop(key, None)
         rc = foreground_capture(cmd)
@@ -253,14 +253,14 @@ def bounded_int(low, high):
 
 
 def parser():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--version", action="version", version="EphimTrace 0.1.0 (research preview)")
+    p = argparse.ArgumentParser(prog="mnemosyne", description=__doc__)
+    p.add_argument("--version", action="version", version="MNEMOSYNE 0.1.0 (research preview)")
     sub = p.add_subparsers(dest="command", required=True)
     d = sub.add_parser("doctor", help="Check local capture prerequisites")
     c = sub.add_parser("capture", help="Create a new private case and collect in foreground")
     for x in (d, c):
         x.add_argument("--allow-untested-kernel", action="store_true")
-    c.add_argument("--cases", type=Path, default=Path.home() / "ephimtrace-cases")
+    c.add_argument("--cases", type=Path, default=Path.home() / "mnemosyne-cases")
     c.add_argument("--max-mib", type=bounded_int(1, 1024), default=256)
     c.add_argument("--ring-mib", type=int, choices=[1,2,4,8,16,32,64,128,256,512,1024], default=64)
     a = sub.add_parser("analyze", help="Strict offline replay into a fresh analysis directory")

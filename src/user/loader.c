@@ -1386,7 +1386,7 @@ static void print_startup_summary(const struct hook_status *statuses, size_t tot
                                   size_t attached_count, size_t total_percpu_attached,
                                   size_t total_percpu_expected)
 {
-    printf("\n=== EphimTrace Hook Attachment Summary ===\n");
+    printf("\n=== MNEMOSYNE Hook Attachment Summary ===\n");
     for (int g = 0; g < HOOK_GROUP_MAX; g++) {
         printf("\n[%s]\n", hook_group_titles[g]);
         for (size_t i = 0; i < total; i++) {
@@ -1458,7 +1458,7 @@ static const char *timeline_filepath = "ephimtrace_timeline.md";
 static int print_session_manifest(int cnt_fd, int drop_fd, int close_rc, int poll_errors, int drain_errors, int sync_errors)
 {
     printf("\n===============================================================\n");
-    printf("           EphimTrace Telemetry Collection Summary             \n");
+    printf("           MNEMOSYNE Telemetry Collection Summary             \n");
     printf("===============================================================\n");
     printf("Evidence File:             %s\n", g_evidence_path);
     printf("Session Target PID:        %u (%s)\n",
@@ -1713,7 +1713,7 @@ int main(int argc, char **argv)
             }
         } else if (strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0) {
             printf("Usage: %s [OPTIONS]\n\n", argv[0]);
-            printf("EphimTrace eBPF forensic telemetry collection agent.\n");
+            printf("MNEMOSYNE eBPF forensic telemetry collection agent.\n");
             printf("Preserves original kernel event payloads into bounded immutable binary evidence.\n\n");
             printf("Options:\n");
             printf("  -o, --output <file.evid>    Path to write binary evidence file\n");
@@ -2091,7 +2091,7 @@ int main(int argc, char **argv)
     struct bpf_map *drop_map = bpf_object__find_map_by_name(obj, "rb_drop_counters");
     int drop_fd = drop_map ? bpf_map__fd(drop_map) : -1;
 
-    printf("EphimTrace: Monitoring syscall, VFS, and process lifecycle events. Press Ctrl+C to stop.\n");
+    printf("MNEMOSYNE: Monitoring syscall, VFS, and process lifecycle events. Press Ctrl+C to stop.\n");
     fflush(stdout);
 
     time_t last_counter_print = time(NULL);

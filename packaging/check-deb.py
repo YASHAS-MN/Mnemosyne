@@ -7,23 +7,23 @@ import pathlib
 import subprocess
 import tarfile
 
-PACKAGE = "ephimtrace_0.1.0_amd64.deb"
-SOURCE = "ephimtrace_0.1.0_source.tar.gz"
+PACKAGE = "mnemosyne_0.1.0_amd64.deb"
+SOURCE = "mnemosyne_0.1.0_source.tar.gz"
 SOURCE_REQUIRED = {"LICENSE", "THIRD_PARTY_NOTICES.md", "Makefile", "README.md", "RELEASE_ROADMAP.md",
     "src/bpf/monitor.bpf.c", "src/bpf/vmlinux.h", "src/user/loader.c",
     "src/user/replay.c", "src/user/provenance.c", "src/user/provenance.h", "src/user/evidence_io.h",
-    "packaging/build-deb.sh", "packaging/check-deb.py", "packaging/copyright", "packaging/ephimtrace",
-    "tools/ephimtrace.py", "tools/inference.py", "tools/report.py",
+    "packaging/build-deb.sh", "packaging/check-deb.py", "packaging/copyright", "packaging/mnemosyne",
+    "tools/mnemosyne.py", "tools/inference.py", "tools/report.py",
     "tools/report_assets/report.html", "tools/report_assets/style.css", "tools/report_assets/viewer.js",
     "docs/install.md", "docs/operations.md", "docs/report.md", "docs/release-notes.md"}
-EXEC = {"usr/bin/ephimtrace", "usr/lib/ephimtrace/build/loader",
-        "usr/lib/ephimtrace/build/replay"}
-DATA = {"usr/lib/ephimtrace/build/monitor.bpf.o",
-        *("usr/lib/ephimtrace/tools/" + n for n in
-          ("ephimtrace.py", "inference.py", "report.py")),
-        *("usr/lib/ephimtrace/tools/report_assets/" + n for n in
+EXEC = {"usr/bin/mnemosyne", "usr/lib/mnemosyne/build/loader",
+        "usr/lib/mnemosyne/build/replay"}
+DATA = {"usr/lib/mnemosyne/build/monitor.bpf.o",
+        *("usr/lib/mnemosyne/tools/" + n for n in
+          ("mnemosyne.py", "inference.py", "report.py")),
+        *("usr/lib/mnemosyne/tools/report_assets/" + n for n in
           ("report.html", "style.css", "viewer.js")),
-        *("usr/share/doc/ephimtrace/" + n for n in
+        *("usr/share/doc/mnemosyne/" + n for n in
           ("README.md", "RELEASE_ROADMAP.md", "operations.md", "report.md",
            "install.md", "release-notes.md", "copyright", "build-info.txt", "LICENSE", "THIRD_PARTY_NOTICES.md"))}
 
@@ -70,7 +70,7 @@ def check(folder):
     # Check the explicit corresponding-source inventory and its commit
     # identifier (git archive writes the commit in the global PAX header).
     with tarfile.open(folder / SOURCE, "r:gz") as tf:
-        prefix = "ephimtrace-0.1.0/"
+        prefix = "mnemosyne-0.1.0/"
         names = set()
         for m in tf:
             require(m.isdir() or m.isfile(), "Unexpected source archive type")
@@ -89,7 +89,7 @@ def check(folder):
         require(bool(commit) and tf.pax_headers.get("comment") == commit,
                 "Source archive commit does not match build metadata")
     field = lambda key: run("dpkg-deb", "-f", str(package), key).decode().strip()
-    require(field("Package") == "ephimtrace", "Wrong package name")
+    require(field("Package") == "mnemosyne", "Wrong package name")
     require(field("Version") == "0.1.0", "Wrong version")
     require(field("Architecture") == "amd64", "Wrong architecture")
     deps = field("Depends")

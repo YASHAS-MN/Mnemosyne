@@ -51,3 +51,10 @@ tests1.0/kernel_telemetry/native_*/
 
 # Generated local package candidates
 /dist/
+
+# MNEMOSYNE case/output files
+mnemosyne_*.dot
+mnemosyne_*.json
+mnemosyne_timeline.md
+mnemosyne-cases/
+ephimtrace-cases/

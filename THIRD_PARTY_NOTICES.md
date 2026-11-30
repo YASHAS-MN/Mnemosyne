@@ -1,6 +1,6 @@
 # Licensing and third-party provenance
 
-The project owner selected GNU GPL version 2 only (SPDX: GPL-2.0-only) for original EphimTrace code, build scripts and project documentation. See LICENSE. No proprietary component, paid feature gate or closed-source variant is introduced by this release.
+The project owner selected GNU GPL version 2 only (SPDX: GPL-2.0-only) for original MNEMOSYNE code, build scripts and project documentation. See LICENSE. No proprietary component, paid feature gate or closed-source variant is introduced by this release.
 
 Third-party materials retain their original terms; the project license does not replace them.
 
@@ -13,6 +13,6 @@ Third-party materials retain their original terms; the project license does not 
 | gui/vendor/three.min.js | Legacy experimental GUI only; embedded notice identifies Copyright 2010-2023 Three.js Authors, MIT, revision 160. https://github.com/mrdoob/three.js |
 | gui/vendor/3d-force-graph.min.js | Legacy experimental GUI only. Upstream MIT; exact bundled revision, transitive components and required notices have not been fully audited. https://github.com/vasturiano/3d-force-graph |
 
-The old gui/ tree is not used by the installed preview. It remains in repository history and checkout, but is excluded from the explicit corresponding-source release bundle and Debian package. Do not publish a full repository snapshot as the release source until historical third-party notices and tracked research artifacts are reviewed. This does not restrict access to original EphimTrace source.
+The old gui/ tree is not used by the installed preview. It has been removed from the current source tree; prior commits retain the historical material. It is excluded from the corresponding-source release bundle and Debian package. Historical commits retain their original terms; unresolved vendor notices are not a dependency of the current release. This does not restrict access to original MNEMOSYNE source.
 
 The release candidate contains the full GPL text, this notice and the original project's corresponding-source archive (production source, build/install scripts, viewer and usage documentation). Publish that archive alongside the exact matching binary package and hashes, not merely a link to a moving branch. Retain upstream copyright and license notices where applicable. No final legal compliance certification is claimed; exact BTF provenance and any incorporated-source rights remain owner verification tasks.

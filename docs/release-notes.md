@@ -1,4 +1,4 @@
-# EphimTrace 0.1.0 — Public Research Preview (candidate)
+# MNEMOSYNE 0.1.0 — Public Research Preview (candidate)
 
 This candidate is not yet a public release. No general production or
 incident-response coverage claim is made.
@@ -43,11 +43,10 @@ qualification is still required.
 
 ## Licensing and release approval
 
-Original EphimTrace work is licensed under GPL-2.0-only by the project owner.
+Original MNEMOSYNE work is licensed under GPL-2.0-only by the project owner.
 The full license and third-party notices accompany the package. Matching
 corresponding source is supplied in the explicit release source archive.
 Third-party materials retain their licenses. Exact kernel BTF header
-provenance and legacy vendor notices still require review; the legacy GUI
-is not part of the preview package or corresponding-source archive.
+provenance still requires review; the legacy GUI has been removed from the current tree and is not part of the preview package or corresponding-source archive.
 No public binary release is approved until final qualification and the
 remaining provenance checks are complete.

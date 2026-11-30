@@ -1,4 +1,4 @@
-# EphimTrace v0.1.0 — Public Research Preview
+# MNEMOSYNE v0.1.0 — Public Research Preview
 
 ## Product contract
 Linux forensic readiness: collect supported activity while the agent is running, preserve event records, and retrospectively inspect correlated ephemeral execution and unlink relationships offline. Not an after-the-fact acquisition tool for events before deployment. No executable content recovery, automated threat detection or tamper-proof claim. CRC and manifest checks detect tested corruption and consistency failures; they do not authenticate a hostile producer.
