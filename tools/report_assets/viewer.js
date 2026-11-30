@@ -366,7 +366,7 @@
     $("hashes").textContent=jsonText({source:data.source,quality:q});
     for(const b of document.querySelectorAll("[data-tab]"))b.addEventListener("click",()=>show(b.dataset.tab));
     $("rule-filter").addEventListener("change",()=>{pages.finding=0;renderFindings();});
-    $("graph-finding").addEventListener("change",()=>{setFinding($("graph-finding").value);clearSelection();draw();});
+    $("graph-finding").addEventListener("change",()=>{setFinding($("graph-finding").value);activeNode="";selection=[];clearSelection();draw();});
     for(const id of ["graph-mode","graph-type","direction"])$(id).addEventListener("change",draw);
     $("graph-reset").addEventListener("click",()=>{activeNode="";selection=[];$("graph-mode").value="focused";$("graph-type").value="";$("direction").value="";clearSelection();draw();});
     $("expand-node").addEventListener("click",()=>{if(activeNode){$("graph-mode").value="entity";$("graph-type").value="";$("direction").value="";draw();}});
