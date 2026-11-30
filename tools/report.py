@@ -3,6 +3,8 @@ import base64
 from collections import Counter
 import hashlib
 import json
+import os
+import shlex
 from pathlib import Path
 import subprocess
 import sys
@@ -72,7 +74,7 @@ def write_text(path, value):
 
 def resolve_case(path, ops):
     candidate = ops.private_dir(path)
-    if candidate.name.startswith("analysis-"):
+    if not (candidate / "session.evid").exists() and candidate.name.startswith("analysis-"):
         # The selected prior analysis is only a case locator, not trusted input.
         return ops.private_dir(candidate.parent)
     return candidate
@@ -144,11 +146,16 @@ def generate(case, ops):
         for name in DERIVED:
             ops.private_file(out / name)
         # Publish last. No completed marker on a failed generation.
-        write_text(out / "SHA256SUMS", "".join(f"{ops.digest(out / n)}  {n}\n" for n in DERIVED))
+        manifest = out / ".SHA256SUMS.pending"
+        write_text(manifest, "".join(f"{ops.digest(out / n)}  {n}\n" for n in DERIVED))
+        # Atomically expose the completion marker only after the hash file closes.
+        # The other files are not a crash-durable multi-file transaction.
+        os.link(manifest, out / "SHA256SUMS")
+        manifest.unlink()
         print(f"Findings: {len(findings['findings'])}; focused nodes/edges: "
               f"{focused['node_count']}/{focused['edge_count']}")
         print(f"Open: {out / 'report.html'}")
-        print(f"Verify: cd {out} && sha256sum -c SHA256SUMS")
+        print(f"Verify: cd {shlex.quote(str(out))} && sha256sum -c SHA256SUMS")
         if quality["telemetry_loss_free"] is not True:
             print("Report generated with reported loss or unknown completeness.", file=sys.stderr)
             return 2
