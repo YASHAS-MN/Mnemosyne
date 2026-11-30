@@ -1,7 +1,7 @@
 # Install and remove the v0.1 research preview
 
 Local qualification candidate only; public distribution remains subject to
-license review and final Gate E approval. Package is for Debian-family
+third-party provenance verification and final Gate E approval. Package is for Debian-family
 amd64 systems; native capture was qualified only on Linux Mint x86_64
 kernel 7.0.0-44-generic. Do not assume other distributions/kernels work.
 
@@ -22,6 +22,8 @@ are excluded. Build information records compiler, libbpf, kernel, source
 commit and computed runtime shared-library dependencies. Build timestamps
 are normalized to the commit timestamp; bitwise reproducibility across
 different toolchains has not been established.
+
+The candidate includes the matching `ephimtrace_0.1.0_source.tar.gz`, GPL-2.0-only license text and third-party notices. To inspect or compile the corresponding source independently, extract that archive into a new directory and run `make build/monitor.bpf.o build/loader build/replay` from its root. The Debian package builder itself uses a committed Git checkout, as above. Publish the matching source archive with the binary and hashes when the candidate is approved.
 
 ## Verify and install
 
