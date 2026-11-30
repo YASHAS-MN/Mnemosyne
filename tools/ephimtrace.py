@@ -266,6 +266,8 @@ def parser():
     a.add_argument("case", type=Path)
     a.add_argument("--pid", type=bounded_int(1, 2**32-1))
     a.add_argument("--token", type=bounded_int(1, 2**64-1))
+    r = sub.add_parser("report", help="Fresh strict replay and portable offline report")
+    r.add_argument("source", type=Path, help="Private case or prior analysis directory")
     return p
 
 
@@ -278,6 +280,9 @@ def main():
         if args.command == "doctor":
             preflight(args.allow_untested_kernel)
             return 0
+        if args.command == "report":
+            import report
+            return report.report(args, sys.modules[__name__])
         return capture(args) if args.command == "capture" else analyze(args)
     except (OperationError, OSError, ValueError, subprocess.SubprocessError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
