@@ -157,6 +157,16 @@ Reconstruct provenance graphs offline from the saved `.evid` file without requir
 - `-q, --quiet`: Suppress per-interval progress output.
 - `-h, --help`: Display help and options.
 
+## Portable investigation reports
+
+Generate an offline interactive HTML report with reusable machine-readable findings and focused indicator graph:
+
+```sh
+python3 tools/ephimtrace.py report <case-directory>
+```
+
+Open the printed report.html path in a modern browser. Verify derived artifacts with `sha256sum -c SHA256SUMS` inside the report directory. See [Offline investigation reports](docs/report.md) for scope and usage.
+
 ## Running Tests
 
 Execute the integrated pipeline test and component test suites:
