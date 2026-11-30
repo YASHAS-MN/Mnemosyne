@@ -1,0 +1,16 @@
+EphimTrace original work
+License: GPL-2.0-only
+
+Original EphimTrace code, build scripts and project documentation are
+licensed under the GNU General Public License, version 2 only.
+The complete license is installed as LICENSE in this documentation directory.
+
+Third-party materials retain their respective copyright and license terms.
+See THIRD_PARTY_NOTICES.md for the provenance inventory and outstanding
+verification. System runtime dependencies are not bundled as separate
+components. The legacy experimental gui/ vendor assets are not packaged.
+
+Corresponding source must be made available alongside the exact matching
+binary distribution. The candidate build produces a source archive and
+SHA256SUMS. The project license is approved; final qualification and
+third-party provenance verification are still required before publication.

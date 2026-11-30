@@ -254,6 +254,7 @@ def bounded_int(low, high):
 
 def parser():
     p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--version", action="version", version="EphimTrace 0.1.0 (research preview)")
     sub = p.add_subparsers(dest="command", required=True)
     d = sub.add_parser("doctor", help="Check local capture prerequisites")
     c = sub.add_parser("capture", help="Create a new private case and collect in foreground")
