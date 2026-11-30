@@ -14,6 +14,25 @@
     return x < y ? -1 : x > y ? 1 : a - b;
   });
   const rank = new Map(ordered.map((i, p) => [i, p]));
+  // Stable reference across every filter: earliest reconstructed edge, not
+  // capture start or wall-clock time. Exact arithmetic before formatting.
+  const timeOrigin = ordered.length ? BigInt(es[ordered[0]].timestamp_ns) : null;
+  function duration(ns) {
+    const negative = ns < 0n;
+    const abs = negative ? -ns : ns;
+    const sign = negative ? "−" : "+";
+    if (abs === 0n) return "0 s";
+    const units = [[3600000000000n,"h"],[60000000000n,"min"],
+      [1000000000n,"s"],[1000000n,"ms"],[1000n,"µs"],[1n,"ns"]];
+    const [scale, unit] = units.find(([size]) => abs >= size);
+    const whole = abs / scale;
+    const fraction = ((abs % scale)*1000n / scale).toString().padStart(3,"0").replace(/0+$/,"");
+    return sign + whole + (fraction ? "." + fraction : "") + " " + unit;
+  }
+  function elapsed(value) {
+    if (value == null || timeOrigin === null) return "Unavailable";
+    return duration(BigInt(value)-timeOrigin);
+  }
   for (const i of ordered) {
     const e = es[i];
     for (const key of new Set([e.src, e.dst])) {
@@ -59,7 +78,7 @@
     return n.ip_str ? n.ip_str + ":" + n.port : n.id;
   }
   function identity(n) {
-    if (n.type === "NODE_PROCESS") return "PID " + n.pid + " · start " + (n.start_time_ns ?? "unknown");
+    if (n.type === "NODE_PROCESS") return "PID " + n.pid + " · start " + elapsed(n.start_time_ns);
     if (n.type === "NODE_MEMFD") return "Token " + n.object_token;
     if (n.type === "NODE_FS_OBJECT") return "Device " + n.dev_id + " · inode " + n.inode_no;
     return n.id;
@@ -75,10 +94,11 @@
     const d = {...n, observed_state: state(n)};
     delete d.is_alive; delete d.is_destroyed; delete d.is_unlinked;
     if (n.type === "NODE_PROCESS") { d.last_recorded_label = d.comm; delete d.comm; }
+    if (n.type === "NODE_PROCESS") d.start_relative_to_first_edge = elapsed(n.start_time_ns);
     return d;
   }
   function edgeDetails(i) {
-    const d = {...es[i], source_edge_index: String(i)};
+    const d = {...es[i], source_edge_index: String(i), elapsed_from_first_edge: elapsed(es[i].timestamp_ns)};
     if (d.type === "EDGE_MEMFD_WRITE") {
       d.requested_bytes = d.bytes; delete d.bytes; d.write_outcome = "not captured";
     }
@@ -173,30 +193,46 @@
     return indices.filter(i => es[i][dir === "out" ? "src" : "dst"] === activeNode);
   }
   function clearSelection() {
-    $("selection-label").textContent = "Select a node or relationship.";
+    $("selection-title").textContent = "Relationship details";
+    $("selection-label").textContent = "Select an arrow to see its events, or a node to inspect its identity.";
+    $("selection-events").replaceChildren();
     $("selection-detail").textContent = "";
+    $("selection-raw").hidden = true;
+    $("selection-raw").open = false;
     selectedBundle = previewBundle = null;
     updateBundleHighlight();
     $("expand-node").disabled = true;
     $("selection-timeline").disabled = true;
+  }
+  function field(title, value) {
+    const row=el("div",undefined,"selection-field");
+    row.append(el("span",title),el("strong",value));
+    return row;
   }
   function selectNode(key) {
     activeNode = key;
     selection = [];
     selectedBundle = previewBundle = null;
     updateBundleHighlight();
-    $("selection-label").textContent = label(key);
-    $("selection-detail").textContent = jsonText(nodeDetails(ns.get(key)));
+    const n=ns.get(key);
+    $("selection-title").textContent = "Entity details";
+    $("selection-label").textContent = name(n);
+    const details=$("selection-events");
+    details.replaceChildren(field("Identity",identity(n)),field("Type",kind(n)),field("Recorded state",state(n)));
+    $("selection-detail").textContent = jsonText(nodeDetails(n));
+    $("selection-raw").hidden = false;
+    $("selection-raw").open = false;
     $("expand-node").disabled = false;
     $("selection-timeline").disabled = false;
   }
   function updateBundleHighlight() {
-    const current = previewBundle ?? selectedBundle;
+    // Explicit SVG attribute lookup; do not depend on HTML-only row mapping.
+    const current = selectedBundle ?? previewBundle;
     for (const item of document.querySelectorAll("[data-bundle]")) {
-      const active = current !== null && item.dataset.bundle === current;
+      const active = current !== null && item.getAttribute("data-bundle") === current;
       item.classList.toggle("bundle-highlight", active);
       item.classList.toggle("bundle-dim", current !== null && !active);
-      if (item.tagName === "BUTTON") item.setAttribute("aria-pressed", String(item.dataset.bundle === selectedBundle));
+      item.setAttribute("aria-pressed", String(item.getAttribute("data-bundle") === selectedBundle));
     }
   }
   function bundleTypes(group) {
@@ -208,7 +244,7 @@
     return [...counts].map(([type, count]) => shortType(type) + (count > 1 ? " ×" + count : ""));
   }
   function bindBundle(item, group) {
-    item.dataset.bundle = group.id;
+    item.setAttribute("data-bundle",group.id);
     const preview = () => { previewBundle = group.id; updateBundleHighlight(); };
     const endPreview = () => { if (previewBundle === group.id) previewBundle = null; updateBundleHighlight(); };
     item.addEventListener("pointerenter", preview);
@@ -218,15 +254,43 @@
   }
   function selectGroup(group) {
     selectedBundle = group.id;
+    previewBundle = null;
     selection = [...group.indices].sort((a,b) => rank.get(a)-rank.get(b));
     updateBundleHighlight();
-    $("selection-label").textContent = label(group.src) + " → " + label(group.dst);
+    $("selection-title").textContent = "Selected relationship";
+    $("selection-label").textContent = selection.length + " observed edge" +
+      (selection.length===1?"":"s") + " · " + group.supportCount + " supporting";
+    const source=ns.get(group.src), target=ns.get(group.dst), details=$("selection-events");
+    const endpoints=el("div",undefined,"selection-endpoints");
+    endpoints.append(field("From",name(source)+" · "+identity(source)),
+      field("To",name(target)+" · "+identity(target)));
+    details.replaceChildren(endpoints);
+    const events=el("div",undefined,"selected-events");
+    events.append(el("h4","Observed events"));
+    for (const i of selection.slice(0,30)) {
+      const e=es[i], row=el("div",undefined,"selected-event");
+      const title=shortType(e.type)+(e.type==="EDGE_UNLINK"?" · "+e.status:"");
+      row.append(el("strong",title),
+        el("span",elapsed(e.timestamp_ns)+" · record "+(e.record?.seq_num??"unavailable"),"muted"));
+      if (group.supportIndices.has(i)) row.append(el("small","Supports finding","support-label"));
+      if (e.type==="EDGE_MEMFD_WRITE") row.append(el("small","Requested bytes: "+(e.bytes??"unknown")));
+      if (e.fd!==undefined) row.append(el("small","FD: "+e.fd));
+      if (e.duration_ns!==undefined) row.append(el("small","Observed duration: "+
+        (e.duration_ns==="unknown"?"unknown":duration(BigInt(e.duration_ns)).replace(/^\+/,""))));
+      const exact=el("details");
+      exact.append(el("summary","Exact record attributes"),el("pre",jsonText(edgeDetails(i))));
+      row.append(exact); events.append(row);
+    }
+    if(selection.length>30) events.append(el("p","Showing first 30 events. Open timeline for all "+selection.length+".","muted"));
+    details.append(events);
     $("selection-detail").textContent = jsonText({
       relationships: bundleTypes(group), count: String(selection.length),
       supporting_count: String(group.supportCount),
       shown: String(Math.min(30, selection.length)), edges: selection.slice(0,30).map(edgeDetails),
       note: "All selected edges are available in the timeline."
     });
+    $("selection-raw").hidden = false;
+    $("selection-raw").open = false;
     $("expand-node").disabled = true;
     $("selection-timeline").disabled = false;
   }
@@ -255,9 +319,8 @@
   function applyView() { $("network").setAttribute("viewBox", view.join(" ")); }
   function draw() {
     const svg = $("network"); svg.replaceChildren();
-    const list = $("relationship-list"); list.replaceChildren();
-    if (selection.length) { selection = []; clearSelection(); }
-    previewBundle = selectedBundle = null;
+    const previousBundle = selectedBundle;
+    previewBundle = null;
     const mode = $("graph-mode").value, type = $("graph-type").value;
     const directionEnabled = mode === "entity";
     $("direction").disabled = !directionEnabled;
@@ -274,22 +337,17 @@
       if (groups.has(key)) { groups.get(key).indices.push(i); continue; }
       const count = [...new Set([e.src,e.dst])].filter(k => !keys.has(k)).length;
       if (groups.size >= GROUP_CAP || keys.size + count > NODE_CAP) continue;
-      groups.set(key, {id:String(groups.size), src:e.src, dst:e.dst, indices:[i]});
+      groups.set(key, {id:key, src:e.src, dst:e.dst, indices:[i]});
       keys.add(e.src); keys.add(e.dst);
     }
     for (const g of groups.values()) {
-      g.supportCount = g.indices.filter(i => preferred.has(i)).length;
-      const row = button("", () => selectGroup(g));
-      row.className = "relationship-row";
-      row.setAttribute("aria-pressed", "false");
-      row.append(el("strong", label(g.src) + " → " + label(g.dst)),
-        el("span", bundleTypes(g).join(" · "), "relationship-types"),
-        el("small", g.indices.length + " edge" + (g.indices.length === 1 ? "" : "s") +
-          " · " + g.supportCount + " supporting"));
-      bindBundle(row,g);
-      list.append(row);
+      g.supportIndices = new Set(g.indices.filter(i => preferred.has(i)));
+      g.supportCount = g.supportIndices.size;
     }
-    if (!groups.size) list.append(el("p", "No matching relationships.", "muted"));
+    if (previousBundle !== null && !groups.has(previousBundle)) {
+      selection = [];
+      clearSelection();
+    }
     const shown = [...groups.values()].reduce((n,g) => n + g.indices.length,0);
     $("graph-note").textContent = keys.size + " nodes · " + shown + "/" + indices.length +
       " matching edges displayed in " + groups.size + " directed bundles. " +
@@ -315,7 +373,7 @@
     svg.append(sv("text",{x:220,y:28,"text-anchor":"middle",fill:"#526575","font-size":13},"PROCESS GENERATIONS"),
       sv("text",{x:780,y:28,"text-anchor":"middle",fill:"#526575","font-size":13},"OBJECTS & ENDPOINTS"));
     // One arrow per directed endpoint pair; no free-floating text labels.
-    // Reciprocal pairs use separate paths; the list exposes every type/count.
+    // Reciprocal pairs use separate paths; selected arrows expose their events.
     for (const g of groups.values()) {
       const a=pos.get(g.src), b=pos.get(g.dst);
       const reciprocal=g.src!==g.dst && groups.has(JSON.stringify([g.dst,g.src]));
@@ -333,7 +391,7 @@
         d="M "+x1+" "+y1+" C "+mx+" "+y1+" "+mx+" "+y2+" "+x2+" "+y2;
       }
       const description=label(g.src)+" → "+label(g.dst)+" | "+bundleTypes(g).join(" · ");
-      const item=sv("g",{class:"relation","aria-label":description});
+      const item=sv("g",{class:"relation","aria-label":description,"aria-pressed":"false"});
       const path=sv("path",{class:"bundle-line",d,stroke:g.supportCount?"#0b706b":"#687d8f",
         "stroke-width":g.supportCount?2.4:1.6,fill:"none","marker-end":"url(#arrow)"});
       const hit=sv("path",{d,stroke:"transparent","stroke-width":14,fill:"none","pointer-events":"stroke"});
@@ -353,6 +411,8 @@
         sv("title",{},label(key)));
       activate(item,()=>selectNode(key)); svg.append(item);
     }
+    if (previousBundle !== null && groups.has(previousBundle)) selectGroup(groups.get(previousBundle));
+    else updateBundleHighlight();
   }
   function zoom(factor) {
     const [x,y,w,h]=view, nw=Math.max(bounds[2]*.15,Math.min(bounds[2]*4,w*factor));
@@ -367,13 +427,13 @@
     const scope=$("timeline-scope").value, type=$("timeline-type").value, q=$("timeline-search").value;
     const indices=scopeEdges(scope).filter(i => {
       const e=es[i];
-      return (!type||e.type===type) && matches([label(e.src),label(e.dst),e.type,e.timestamp_ns,e.record?.seq_num].join(" "),q);
+      return (!type||e.type===type) && matches([label(e.src),label(e.dst),e.type,e.timestamp_ns,elapsed(e.timestamp_ns),e.record?.seq_num].join(" "),q);
     }).sort((a,b)=>rank.get(a)-rank.get(b));
     page("timeline",indices,"timeline-pages", rows=>{
       const body=$("timeline-rows"); body.replaceChildren();
       for(const i of rows){
         const e=es[i], tr=el("tr");
-        for(const value of [e.timestamp_ns,shortType(e.type)+(e.type==="EDGE_UNLINK"?" · "+e.status:""),
+        for(const value of [elapsed(e.timestamp_ns),shortType(e.type)+(e.type==="EDGE_UNLINK"?" · "+e.status:""),
           label(e.src)+" → "+label(e.dst),e.record?.seq_num??"unavailable"]) tr.append(el("td",value));
         const td=el("td");td.append(button("Record",()=>{$("timeline-detail").textContent=jsonText(edgeDetails(i));}));tr.append(td);body.append(tr);
       }
@@ -381,7 +441,7 @@
   }
   function renderEntities() {
     const filter=$("entity-kind").value,q=$("entity-search").value;
-    const nodes=data.graph.nodes.filter(n=>(!filter||n.type===filter)&&matches([n.id,name(n),identity(n),n.mnt_ns_id].join(" "),q));
+    const nodes=data.graph.nodes.filter(n=>(!filter||n.type===filter)&&matches([n.id,name(n),identity(n),n.start_time_ns,n.mnt_ns_id].join(" "),q));
     page("entity",nodes,"entity-pages", rows=>{
       const body=$("entity-rows");body.replaceChildren();
       for(const n of rows){
@@ -409,7 +469,7 @@
       option($("graph-type"),t,shortType(t));option($("timeline-type"),t,shortType(t));
     }
     for(const t of [...new Set(data.graph.nodes.map(n=>n.type))].sort())option($("entity-kind"),t,t.replace(/^NODE_/,""));
-    $("hashes").textContent=jsonText({source:data.source,quality:q});
+    $("hashes").textContent=jsonText({source:data.source,quality:q,display_time_origin_ns:timeOrigin?.toString()??null});
     for(const b of document.querySelectorAll("[data-tab]"))b.addEventListener("click",()=>show(b.dataset.tab));
     $("rule-filter").addEventListener("change",()=>{pages.finding=0;renderFindings();});
     $("graph-finding").addEventListener("change",()=>{setFinding($("graph-finding").value);activeNode="";selection=[];clearSelection();draw();});
