@@ -16,14 +16,14 @@ SOURCE_REQUIRED = {"LICENSE", "THIRD_PARTY_NOTICES.md", "Makefile", "README.md",
     "tools/mnemosyne.py", "tools/inference.py", "tools/report.py",
     "tools/report_assets/report.html", "tools/report_assets/style.css", "tools/report_assets/viewer.js",
     "docs/install.md", "docs/operations.md", "docs/report.md", "docs/release-notes.md"}
-EXEC = {"usr/bin/mnemosyne", "usr/lib/mnemosyne/build/loader",
-        "usr/lib/mnemosyne/build/replay"}
-DATA = {"usr/lib/mnemosyne/build/monitor.bpf.o",
-        *("usr/lib/mnemosyne/tools/" + n for n in
+EXEC = {"usr/bin/mnemosyne-forensics", "usr/lib/mnemosyne-forensics/build/loader",
+        "usr/lib/mnemosyne-forensics/build/replay"}
+DATA = {"usr/lib/mnemosyne-forensics/build/monitor.bpf.o",
+        *("usr/lib/mnemosyne-forensics/tools/" + n for n in
           ("mnemosyne.py", "inference.py", "report.py")),
-        *("usr/lib/mnemosyne/tools/report_assets/" + n for n in
+        *("usr/lib/mnemosyne-forensics/tools/report_assets/" + n for n in
           ("report.html", "style.css", "viewer.js")),
-        *("usr/share/doc/mnemosyne/" + n for n in
+        *("usr/share/doc/mnemosyne-forensics/" + n for n in
           ("README.md", "RELEASE_ROADMAP.md", "operations.md", "report.md",
            "install.md", "release-notes.md", "copyright", "build-info.txt", "LICENSE", "THIRD_PARTY_NOTICES.md"))}
 
@@ -96,8 +96,10 @@ def check(folder):
     require(all(x in deps for x in ("python3 (>= 3.10)", "sudo", "libc6", "libbpf")),
             "Missing required dependencies: " + deps)
     files = members(package, "--fsys-tarfile")
-    require({p for p,m in files.items() if m.isfile()} == EXEC | DATA,
-            "Package contents differ from the explicit runtime/doc allowlist")
+    actual = {p for p,m in files.items() if m.isfile()}
+    require(actual == EXEC | DATA,
+            "Package contents differ from the explicit runtime/doc allowlist; "
+            f"missing={sorted((EXEC | DATA) - actual)}, unexpected={sorted(actual - (EXEC | DATA))}")
     dirs = {str(parent) for name in EXEC | DATA
             for parent in pathlib.PurePosixPath(name).parents if str(parent) != "."}
     require({p for p,m in files.items() if m.isdir()} == dirs,
