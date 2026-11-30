@@ -86,7 +86,7 @@ MNEMOSYNE employs a **collection-first decoupled architecture** (Model P) separa
 
 ## Installation (research preview candidate)
 
-For a local Debian-family amd64 package, see [Install and remove](docs/install.md). `bash packaging/build-deb.sh` builds and validates a fresh `.deb` from the committed checkout; public distribution awaits third-party provenance verification and final qualification. Installed usage: `mnemosyne doctor`, `mnemosyne capture`, `mnemosyne analyze <case-directory>`, `mnemosyne report <case-directory>`. See [candidate release notes](docs/release-notes.md).
+For a local Debian-family amd64 package, see [Install and remove](docs/install.md). `bash packaging/build-deb.sh` builds and validates a fresh `.deb` from the committed checkout; public distribution awaits third-party provenance verification and final qualification. Installed usage: `mnemosyne-forensics doctor`, `mnemosyne-forensics capture`, `mnemosyne-forensics analyze <case-directory>`, `mnemosyne-forensics report <case-directory>`. See [candidate release notes](docs/release-notes.md).
 
 ## Building
 

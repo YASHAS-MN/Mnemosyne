@@ -23,7 +23,7 @@ commit and computed runtime shared-library dependencies. Build timestamps
 are normalized to the commit timestamp; bitwise reproducibility across
 different toolchains has not been established.
 
-The candidate includes the matching `mnemosyne_0.1.0_source.tar.gz`, GPL-2.0-only license text and third-party notices. To inspect or compile the corresponding source independently, extract that archive into a new directory and run `make build/monitor.bpf.o build/loader build/replay` from its root. The Debian package builder itself uses a committed Git checkout, as above. Publish the matching source archive with the binary and hashes when the candidate is approved.
+The candidate includes the matching `mnemosyne-forensics_0.1.0_source.tar.gz`, GPL-2.0-only license text and third-party notices. To inspect or compile the corresponding source independently, extract that archive into a new directory and run `make build/monitor.bpf.o build/loader build/replay` from its root. The Debian package builder itself uses a committed Git checkout, as above. Publish the matching source archive with the binary and hashes when the candidate is approved.
 
 ## Verify and install
 
@@ -32,9 +32,9 @@ Use the exact candidate directory printed by the build:
 ```sh
 cd /absolute/path/to/dist/candidate-XXXXXXXX
 sha256sum -c SHA256SUMS
-dpkg-deb -I mnemosyne_0.1.0_amd64.deb
-dpkg-deb -c mnemosyne_0.1.0_amd64.deb
-sudo apt install ./mnemosyne_0.1.0_amd64.deb
+dpkg-deb -I mnemosyne-forensics_0.1.0_amd64.deb
+dpkg-deb -c mnemosyne-forensics_0.1.0_amd64.deb
+sudo apt install ./mnemosyne-forensics_0.1.0_amd64.deb
 ```
 
 Only install a trusted reviewed package: installation grants root ownership
@@ -44,12 +44,12 @@ maintainer scripts, service units or automatic capture. No compiler is
 required on the installed host; runtime dependencies are declared.
 
 ```sh
-mnemosyne --version
-mnemosyne doctor
-mnemosyne capture --max-mib 256
+mnemosyne-forensics --version
+mnemosyne-forensics doctor
+mnemosyne-forensics capture --max-mib 256
 # Wait for Monitoring, then Ctrl+C when done.
-mnemosyne analyze ~/mnemosyne-cases/case-XXXXXXXX
-mnemosyne report ~/mnemosyne-cases/case-XXXXXXXX
+mnemosyne-forensics analyze ~/mnemosyne-cases/case-XXXXXXXX
+mnemosyne-forensics report ~/mnemosyne-cases/case-XXXXXXXX
 ```
 
 Replace the placeholder with the exact printed case path. Report performs
@@ -57,9 +57,9 @@ its own strict replay, so a separate analyze is optional. Open the printed
 report.html using a browser, and run sha256sum -c SHA256SUMS in the report
 directory. Run the installed CLI as your normal account, not sudo; the
 wrapper invokes sudo for capture and evidence ownership handoff only.
-Installed runtime is under /usr/lib/mnemosyne; the collector uses that
+Installed runtime is under /usr/lib/mnemosyne-forensics; the collector uses that
 root-owned directory as its working directory. Documentation is under
-/usr/share/doc/mnemosyne. Other kernels need explicit
+/usr/share/doc/mnemosyne-forensics. Other kernels need explicit
 --allow-untested-kernel for doctor/capture. See operations.md and report.md
 for safety, storage and interpretation limits.
 
@@ -68,7 +68,7 @@ for safety, storage and interpretation limits.
 Stop any foreground collector normally before uninstalling.
 
 ```sh
-sudo apt remove mnemosyne
+sudo apt remove mnemosyne-forensics
 ```
 
 The package manager removes the command and installed runtime/docs, not
@@ -86,4 +86,6 @@ qualification are Gate E. Do not publish the candidate.
 
 ## Migration from EphimTrace
 
-The package and command have been renamed. Remove the old ephimtrace package before installing MNEMOSYNE. Existing evidence does not need conversion or movement: use `mnemosyne report ~/ephimtrace-cases/case-XXXXXXXX`. No automatic migration or deletion is performed.
+The package and command have been renamed. Remove the old ephimtrace package before installing MNEMOSYNE. Existing evidence does not need conversion or movement: use `mnemosyne-forensics report ~/ephimtrace-cases/case-XXXXXXXX`. No automatic migration or deletion is performed.
+
+The Debian package and installed command are `mnemosyne-forensics` to avoid colliding with the unrelated distribution package `mnemosyne` (a flashcard program). Do not install or remove that unrelated package as part of this workflow.
