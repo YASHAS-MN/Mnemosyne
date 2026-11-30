@@ -1,14 +1,16 @@
-EphimTrace — LOCAL QUALIFICATION CANDIDATE ONLY
+EphimTrace original work
+License: GPL-2.0-only
 
-No repository-wide license was found at the common LICENSE, COPYING or
-NOTICE paths at the packaging baseline. This notice does not grant any
-redistribution rights. The owner must confirm copyright ownership, source
-provenance, third-party obligations and the intended license before public
-publication. The BPF SEC("license") declaration is GPL; this is not by itself
-a repository-wide license grant.
+Original EphimTrace code, build scripts and project documentation are
+licensed under the GNU General Public License, version 2 only.
+The complete license is installed as LICENSE in this documentation directory.
 
-The package does not bundle libbpf, libc, Python, or a web framework; runtime
-dependencies are installed separately by the system package manager. Review
-their applicable terms and the provenance of generated kernel BTF headers
-and any other incorporated source before publishing. No public release is
-authorized by this candidate notice.
+Third-party materials retain their respective copyright and license terms.
+See THIRD_PARTY_NOTICES.md for the provenance inventory and outstanding
+verification. System runtime dependencies are not bundled as separate
+components. The legacy experimental gui/ vendor assets are not packaged.
+
+Corresponding source must be made available alongside the exact matching
+binary distribution. The candidate build produces a source archive and
+SHA256SUMS. The project license is approved; final qualification and
+third-party provenance verification are still required before publication.
