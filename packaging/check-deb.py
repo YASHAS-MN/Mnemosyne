@@ -8,6 +8,14 @@ import subprocess
 import tarfile
 
 PACKAGE = "ephimtrace_0.1.0_amd64.deb"
+SOURCE = "ephimtrace_0.1.0_source.tar.gz"
+SOURCE_REQUIRED = {"LICENSE", "THIRD_PARTY_NOTICES.md", "Makefile", "README.md", "RELEASE_ROADMAP.md",
+    "src/bpf/monitor.bpf.c", "src/bpf/vmlinux.h", "src/user/loader.c",
+    "src/user/replay.c", "src/user/provenance.c", "src/user/provenance.h", "src/user/evidence_io.h",
+    "packaging/build-deb.sh", "packaging/check-deb.py", "packaging/copyright", "packaging/ephimtrace",
+    "tools/ephimtrace.py", "tools/inference.py", "tools/report.py",
+    "tools/report_assets/report.html", "tools/report_assets/style.css", "tools/report_assets/viewer.js",
+    "docs/install.md", "docs/operations.md", "docs/report.md", "docs/release-notes.md"}
 EXEC = {"usr/bin/ephimtrace", "usr/lib/ephimtrace/build/loader",
         "usr/lib/ephimtrace/build/replay"}
 DATA = {"usr/lib/ephimtrace/build/monitor.bpf.o",
@@ -17,7 +25,7 @@ DATA = {"usr/lib/ephimtrace/build/monitor.bpf.o",
           ("report.html", "style.css", "viewer.js")),
         *("usr/share/doc/ephimtrace/" + n for n in
           ("README.md", "RELEASE_ROADMAP.md", "operations.md", "report.md",
-           "install.md", "release-notes.md", "copyright", "build-info.txt"))}
+           "install.md", "release-notes.md", "copyright", "build-info.txt", "LICENSE", "THIRD_PARTY_NOTICES.md"))}
 
 
 def require(condition, message):
@@ -52,13 +60,34 @@ def check(folder):
     expected = {}
     for line in (folder / "SHA256SUMS").read_text().splitlines():
         digest, name = line.split("  ", 1)
-        require(name in (PACKAGE, "BUILD-INFO.txt") and name not in expected,
+        require(name in (PACKAGE, SOURCE, "BUILD-INFO.txt") and name not in expected,
                 "Unexpected or duplicate hash entry")
         expected[name] = digest
-    require(set(expected) == {PACKAGE, "BUILD-INFO.txt"}, "Missing expected hash")
+    require(set(expected) == {PACKAGE, SOURCE, "BUILD-INFO.txt"}, "Missing expected hash")
     for name, digest in expected.items():
         actual = hashlib.sha256((folder / name).read_bytes()).hexdigest()
         require(actual == digest, "Hash mismatch: " + name)
+    # Check the explicit corresponding-source inventory and its commit
+    # identifier (git archive writes the commit in the global PAX header).
+    with tarfile.open(folder / SOURCE, "r:gz") as tf:
+        prefix = "ephimtrace-0.1.0/"
+        names = set()
+        for m in tf:
+            require(m.isdir() or m.isfile(), "Unexpected source archive type")
+            if m.isdir():
+                continue
+            require(m.name.startswith(prefix), "Unexpected source archive prefix")
+            name = m.name[len(prefix):]
+            require(name not in names and ".." not in pathlib.PurePosixPath(name).parts,
+                    "Duplicate or unsafe source path")
+            names.add(name)
+        require(names == SOURCE_REQUIRED, "Corresponding-source inventory mismatch: " +
+                str(sorted(names ^ SOURCE_REQUIRED)))
+        info = (folder / "BUILD-INFO.txt").read_text()
+        commit = next((line.split("=", 1)[1] for line in info.splitlines()
+                       if line.startswith("source_commit=")), "")
+        require(bool(commit) and tf.pax_headers.get("comment") == commit,
+                "Source archive commit does not match build metadata")
     field = lambda key: run("dpkg-deb", "-f", str(package), key).decode().strip()
     require(field("Package") == "ephimtrace", "Wrong package name")
     require(field("Version") == "0.1.0", "Wrong version")
@@ -82,6 +111,7 @@ def check(folder):
     require("source_commit=" in info and "runtime_dependencies=" in info,
             "Missing build provenance")
     print("PASS: package hashes, metadata, dependencies, exact contents, root ownership, permissions")
+    print("PASS: corresponding-source inventory and source commit")
     print("PASS: no evidence, service units, or maintainer scripts in package")
     print("Depends:", deps)
     print(info, end="")
