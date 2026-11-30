@@ -43,7 +43,11 @@ qualification is still required.
 
 ## Licensing and release approval
 
-Repository-wide license and source provenance must be confirmed by the
-owner before public redistribution. The BPF license declaration is not
-a license grant for the entire project. Package notices and final release
-approval must be resolved before publishing.
+Original EphimTrace work is licensed under GPL-2.0-only by the project owner.
+The full license and third-party notices accompany the package. Matching
+corresponding source is supplied in the explicit release source archive.
+Third-party materials retain their licenses. Exact kernel BTF header
+provenance and legacy vendor notices still require review; the legacy GUI
+is not part of the preview package or corresponding-source archive.
+No public binary release is approved until final qualification and the
+remaining provenance checks are complete.
