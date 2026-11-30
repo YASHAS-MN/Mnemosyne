@@ -1,6 +1,6 @@
 # Arch local qualification — v0.1.0
 
-This PKGBUILD builds the exact published v0.1.0 corresponding-source asset, pinned by SHA-256 and release commit a7f6a6cf5fab18da2b1347c218f87eb562e971de. It does not regenerate vmlinux.h or certify Arch compatibility. Do not publish the Arch binary while BTF provenance remains unresolved.
+This PKGBUILD builds the exact published v0.1.0 corresponding-source asset, pinned by SHA-256 and release commit a7f6a6cf5fab18da2b1347c218f87eb562e971de. It does not regenerate vmlinux.h or certify Arch compatibility. Native qualification succeeded on 7.3.6-arch1-2; see PR #34. Historical BTF generation source has been reproduced; see ../../THIRD_PARTY_NOTICES.md and issue #33. The unchanged package's build-info.txt records the earlier unresolved status; distribute the supplemental notice with it.
 
 On an up-to-date Arch x86_64 host, install base-devel and git using pacman. In this directory, as a normal user, run makepkg -s. Inspect pacman -Qip and -Qlp and install the resulting package using sudo pacman -U <package-path>. Do not use partial upgrades. Stripping is disabled to preserve BTF/CO-RE metadata. Record the package SHA256 and installed /usr/share/doc/mnemosyne-forensics/build-info.txt. Retain this PKGBUILD alongside the matching source archive if distributing a future qualified build.
 
