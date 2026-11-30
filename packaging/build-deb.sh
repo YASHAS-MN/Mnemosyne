@@ -8,7 +8,7 @@ die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 [[ $# == 0 ]] || die "Usage: bash packaging/build-deb.sh"
 root=$(cd -- "$(dirname -- "$0")/.." && pwd -P)
 cd "$root"
-for tool in git make gcc clang-16 pkg-config dpkg-deb dpkg-shlibdeps dpkg-architecture tar sha256sum python3; do
+for tool in git make gcc clang-16 pkg-config dpkg-deb dpkg-shlibdeps dpkg-architecture tar gzip sha256sum python3; do
     command -v "$tool" >/dev/null || die "Missing build tool: $tool"
 done
 [[ $(uname -s) == Linux && $(dpkg-architecture -qDEB_HOST_ARCH) == amd64 && $(uname -m) == x86_64 ]] ||
@@ -43,6 +43,7 @@ install -m 0644 tools/report_assets/report.html tools/report_assets/style.css to
 install -m 0755 packaging/ephimtrace "$stage/usr/bin/ephimtrace"
 install -m 0644 README.md RELEASE_ROADMAP.md docs/operations.md docs/report.md docs/install.md docs/release-notes.md "$doc/"
 install -m 0644 packaging/copyright "$doc/copyright"
+install -m 0644 LICENSE THIRD_PARTY_NOTICES.md "$doc/"
 # dpkg-shlibdeps computes actual minimum versions on the build host.
 mkdir -p debian
 cat > debian/control <<'CONTROL'
@@ -76,7 +77,7 @@ CONTROL
     printf 'build_kernel=%s\narchitecture=%s\n' "$(uname -r)" "$(uname -m)"
     printf 'gcc=%s\nclang=%s\nlibbpf=%s\n' "$(gcc -dumpfullversion)" "$(clang-16 --version | sed -n '1p')" "$(pkg-config --modversion libbpf)"
     printf 'dpkg=%s\nruntime_dependencies=%s\n' "$(dpkg-deb --version | sed -n '1p')" "$deps"
-    printf 'release_status=local qualification candidate; public redistribution not yet authorized\n'
+    printf 'release_status=GPL-2.0-only project; local qualification candidate\n'
 } > "$doc/build-info.txt"
 chmod 0644 "$doc/build-info.txt" "$stage/DEBIAN/control"
 find "$stage" -type d -exec chmod 0755 {} +
@@ -84,8 +85,16 @@ find "$stage" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
 deb="$output/ephimtrace_0.1.0_amd64.deb"
 dpkg-deb --root-owner-group --build "$stage" "$deb"
 cp "$doc/build-info.txt" "$output/BUILD-INFO.txt"
-chmod 0600 "$deb" "$output/BUILD-INFO.txt"
-(cd "$output" && sha256sum ephimtrace_0.1.0_amd64.deb BUILD-INFO.txt > SHA256SUMS)
+# Explicit corresponding-source scope: all inputs to the production build,
+# installed Python/viewer and packaging scripts. Exclude legacy GUI bundles
+# and tracked research artifacts, which are not inputs to the shipped product.
+source_archive="$output/ephimtrace_0.1.0_source.tar.gz"
+git -C "$root" archive --format=tar --prefix=ephimtrace-0.1.0/ "$commit" \
+    LICENSE THIRD_PARTY_NOTICES.md Makefile README.md RELEASE_ROADMAP.md \
+    src packaging tools/ephimtrace.py tools/inference.py tools/report.py tools/report_assets \
+    docs/install.md docs/operations.md docs/report.md docs/release-notes.md | gzip -n > "$source_archive"
+chmod 0600 "$deb" "$output/BUILD-INFO.txt" "$source_archive"
+(cd "$output" && sha256sum ephimtrace_0.1.0_amd64.deb ephimtrace_0.1.0_source.tar.gz BUILD-INFO.txt > SHA256SUMS)
 python3 packaging/check-deb.py "$output"
 printf '\nCandidate: %s\n' "$output"
-printf 'Local qualification only; do not publish before release approval and license review.\n'
+printf 'Local qualification only; do not publish before final release approval and third-party provenance verification.\n'
