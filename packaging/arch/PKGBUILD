@@ -1,0 +1,49 @@
+# Native Arch package from exact public v0.1.0 source.
+pkgname=mnemosyne-forensics
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Linux forensic readiness research preview'
+arch=('x86_64')
+url='https://github.com/YASHAS-MN/Mnemosyne'
+license=('GPL-2.0-only')
+depends=('glibc' 'libbpf' 'python' 'sudo')
+makedepends=('clang' 'pkgconf' 'linux-api-headers')
+# Preserve eBPF BTF and CO-RE relocation metadata.
+options=('!strip' '!debug' '!lto' '!buildflags')
+_source_commit=a7f6a6cf5fab18da2b1347c218f87eb562e971de
+source=("$url/releases/download/v$pkgver/${pkgname}_${pkgver}_source.tar.gz")
+sha256sums=('557591aefaa638657f2319e60ca92d0e8d086da772b885ba43e66e8906076512')
+
+build() {
+    cd "$srcdir/mnemosyne-$pkgver"
+    make CC=gcc CLANG=clang \
+        'CFLAGS=-Wall -Wextra -O2 -I src/user -I src/bpf' \
+        "BPF_CFLAGS=-O2 -g -target bpf -D__TARGET_ARCH_x86 -I src/bpf -I/usr/include -fdebug-prefix-map=$PWD=/usr/src/mnemosyne" \
+        build/monitor.bpf.o build/loader build/replay
+    readelf -SW build/monitor.bpf.o | grep -E '[[:space:]]\.BTF[[:space:]]'
+    readelf -SW build/monitor.bpf.o | grep -E '[[:space:]]\.BTF\.ext[[:space:]]'
+    {
+        printf 'source_commit=%s\nsource_archive_sha256=%s\n' "$_source_commit" "${sha256sums[0]}"
+        printf 'build_kernel=%s\narchitecture=%s\n' "$(uname -r)" "$(uname -m)"
+        printf 'gcc=%s\nclang=%s\nlibbpf=%s\n' "$(gcc -dumpfullversion)" "$(clang --version | sed -n '1p')" "$(pkg-config --modversion libbpf)"
+        printf 'vmlinux_header_sha256=%s\n' "$(sha256sum src/bpf/vmlinux.h | cut -d ' ' -f 1)"
+        printf 'release_status=Arch local qualification only; historical BTF provenance unresolved\n'
+    } > build/arch-build-info.txt
+}
+
+package() {
+    cd "$srcdir/mnemosyne-$pkgver"
+    local runtime="$pkgdir/usr/lib/$pkgname"
+    local doc="$pkgdir/usr/share/doc/$pkgname"
+    install -d -m 0755 "$runtime/build" "$runtime/tools/report_assets" "$pkgdir/usr/bin" "$doc"
+    install -m 0755 build/loader build/replay "$runtime/build/"
+    install -m 0644 build/monitor.bpf.o "$runtime/build/"
+    install -m 0644 tools/mnemosyne.py tools/inference.py tools/report.py "$runtime/tools/"
+    install -m 0644 tools/report_assets/report.html tools/report_assets/style.css tools/report_assets/viewer.js "$runtime/tools/report_assets/"
+    install -m 0755 packaging/mnemosyne-forensics "$pkgdir/usr/bin/$pkgname"
+    install -m 0644 README.md RELEASE_ROADMAP.md docs/operations.md docs/report.md docs/install.md docs/release-notes.md LICENSE THIRD_PARTY_NOTICES.md "$doc/"
+    install -m 0644 packaging/copyright "$doc/copyright"
+    install -m 0644 build/arch-build-info.txt "$doc/build-info.txt"
+    install -Dm0644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    install -Dm0644 THIRD_PARTY_NOTICES.md "$pkgdir/usr/share/licenses/$pkgname/THIRD_PARTY_NOTICES.md"
+}

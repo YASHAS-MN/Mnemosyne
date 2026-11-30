@@ -12,6 +12,7 @@ SOURCE = "mnemosyne-forensics_0.1.0_source.tar.gz"
 SOURCE_REQUIRED = {"LICENSE", "THIRD_PARTY_NOTICES.md", "Makefile", "README.md", "RELEASE_ROADMAP.md",
     "src/bpf/monitor.bpf.c", "src/bpf/vmlinux.h", "src/user/loader.c",
     "src/user/replay.c", "src/user/provenance.c", "src/user/provenance.h", "src/user/evidence_io.h",
+    "packaging/arch/PKGBUILD", "packaging/arch/README.md",
     "packaging/build-deb.sh", "packaging/check-deb.py", "packaging/copyright", "packaging/mnemosyne-forensics",
     "tools/mnemosyne.py", "tools/inference.py", "tools/report.py",
     "tools/report_assets/report.html", "tools/report_assets/style.css", "tools/report_assets/viewer.js",
