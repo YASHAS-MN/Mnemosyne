@@ -78,6 +78,10 @@ EphimTrace employs a **collection-first decoupled architecture** (Model P) separ
 - `libbpf` (version 1.3.0 or compatible)
 - `pkg-config`
 
+## Installation (research preview candidate)
+
+For a local Debian-family amd64 package, see [Install and remove](docs/install.md). `bash packaging/build-deb.sh` builds and validates a fresh `.deb` from the committed checkout; public distribution awaits licensing and final qualification. Installed usage: `ephimtrace doctor`, `ephimtrace capture`, `ephimtrace analyze <case-directory>`, `ephimtrace report <case-directory>`. See [candidate release notes](docs/release-notes.md).
+
 ## Building
 
 To build the eBPF object, the capture loader, the offline replay reconstructor, and all test suites:
