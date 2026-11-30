@@ -2,6 +2,10 @@
 
 A Linux forensic-readiness and offline provenance research tool for observed memory-backed and unlinked executable activity. Collection must be active when the relevant activity occurs. See [release scope and gates](RELEASE_ROADMAP.md).
 
+## License
+
+Original EphimTrace work is open source under [GNU GPL version 2 only](LICENSE). Third-party materials retain their own terms; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The preview has no closed-source runtime or proprietary feature tier. The corresponding source archive will accompany the exact Debian binary release.
+
 ## Architecture: Collection-First Decoupled Design
 
 EphimTrace employs a **collection-first decoupled architecture** (Model P) separating high-frequency kernel event capture from computational provenance graph reconstruction:
@@ -80,7 +84,7 @@ EphimTrace employs a **collection-first decoupled architecture** (Model P) separ
 
 ## Installation (research preview candidate)
 
-For a local Debian-family amd64 package, see [Install and remove](docs/install.md). `bash packaging/build-deb.sh` builds and validates a fresh `.deb` from the committed checkout; public distribution awaits licensing and final qualification. Installed usage: `ephimtrace doctor`, `ephimtrace capture`, `ephimtrace analyze <case-directory>`, `ephimtrace report <case-directory>`. See [candidate release notes](docs/release-notes.md).
+For a local Debian-family amd64 package, see [Install and remove](docs/install.md). `bash packaging/build-deb.sh` builds and validates a fresh `.deb` from the committed checkout; public distribution awaits third-party provenance verification and final qualification. Installed usage: `ephimtrace doctor`, `ephimtrace capture`, `ephimtrace analyze <case-directory>`, `ephimtrace report <case-directory>`. See [candidate release notes](docs/release-notes.md).
 
 ## Building
 
