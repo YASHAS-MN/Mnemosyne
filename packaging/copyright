@@ -1,0 +1,14 @@
+EphimTrace — LOCAL QUALIFICATION CANDIDATE ONLY
+
+No repository-wide license was found at the common LICENSE, COPYING or
+NOTICE paths at the packaging baseline. This notice does not grant any
+redistribution rights. The owner must confirm copyright ownership, source
+provenance, third-party obligations and the intended license before public
+publication. The BPF SEC("license") declaration is GPL; this is not by itself
+a repository-wide license grant.
+
+The package does not bundle libbpf, libc, Python, or a web framework; runtime
+dependencies are installed separately by the system package manager. Review
+their applicable terms and the provenance of generated kernel BTF headers
+and any other incorporated source before publishing. No public release is
+authorized by this candidate notice.
