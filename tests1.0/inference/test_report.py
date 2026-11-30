@@ -17,7 +17,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
-import ephimtrace as ops
+import mnemosyne as ops
 import report
 
 MALICIOUS = '</script><script>globalThis.pwned=true</script><img src=x onerror=alert(1)> & \u2028'
