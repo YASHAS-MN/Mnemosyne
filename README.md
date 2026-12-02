@@ -6,7 +6,7 @@ A Linux forensic-readiness and offline provenance research tool for observed mem
 
 ## License
 
-Original MNEMOSYNE work is open source under [GNU GPL version 2 only](LICENSE). Third-party materials retain their own terms; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The preview has no closed-source runtime or proprietary feature tier. The corresponding source archive will accompany the exact Debian binary release.
+Original MNEMOSYNE work is open source under [GNU GPL version 2 only](LICENSE). Third-party materials retain their own terms; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The preview has no closed-source runtime or proprietary feature tier. The [v0.1.0 public research preview](https://github.com/YASHAS-MN/Mnemosyne/releases/tag/v0.1.0) provides matching source, Debian and Arch packages, checksums and supplemental provenance.
 
 ## Architecture: Collection-First Decoupled Design
 
@@ -76,17 +76,43 @@ MNEMOSYNE employs a **collection-first decoupled architecture** (Model P) separa
     └── test_m6_dag.c                 # DAG construction and export test
 ```
 
-## Requirements
+## Install and run (v0.1.0)
 
-- Linux x86_64 with BTF support (`CONFIG_DEBUG_INFO_BTF=y`); native qualification on kernel 7.0.0-44-generic only, other kernels not yet qualified
-- `clang` (version 16 or newer recommended)
-- `gcc`
-- `libbpf` (version 1.3.0 or compatible)
-- `pkg-config`
+Download the appropriate x86_64 package from the [public research preview](https://github.com/YASHAS-MN/Mnemosyne/releases/tag/v0.1.0). See the release notes for package checksum verification and build provenance. No compiler is needed for normal use.
 
-## Installation (research preview candidate)
+**Debian-family systems** (tested on Linux Mint):
 
-For a local Debian-family amd64 package, see [Install and remove](docs/install.md). `bash packaging/build-deb.sh` builds and validates a fresh `.deb` from the committed checkout; public distribution awaits third-party provenance verification and final qualification. Installed usage: `mnemosyne-forensics doctor`, `mnemosyne-forensics capture`, `mnemosyne-forensics analyze <case-directory>`, `mnemosyne-forensics report <case-directory>`. See [candidate release notes](docs/release-notes.md).
+```bash
+sudo apt install ./mnemosyne-forensics_0.1.0_amd64.deb
+mnemosyne-forensics doctor
+mnemosyne-forensics capture
+```
+
+**Arch Linux** (on an up-to-date system):
+
+```bash
+sudo pacman -U ./mnemosyne-forensics-0.1.0-1-x86_64.pkg.tar.zst
+mnemosyne-forensics doctor --allow-untested-kernel
+mnemosyne-forensics capture --allow-untested-kernel
+```
+
+The released kernel allowlist predates Arch qualification. Native controlled-workload qualification succeeded on Mint 7.0.0-44-generic and Arch 7.3.6-arch1-2. Other kernels are not guaranteed compatible; explicit opt-in is required outside the original allowlist. Linux x86_64 and kernel BTF are required.
+
+**Generate the HTML report:** wait for the collector's Monitoring message, perform the authorized activity to investigate, and stop capture with Ctrl+C. Use the exact case directory printed by the collector, replacing the example name below:
+
+```bash
+mnemosyne-forensics report "$HOME/mnemosyne-cases/case-XXXXXXXX"
+```
+
+Open the printed report.html path in a browser. Run `sha256sum -c SHA256SUMS` in the printed report directory. Run the installed CLI as a normal user; it requests privileges for capture as necessary. Report generation performs strict offline replay, so a separate analyze command is not required.
+
+Zero findings can be normal: findings are generated for observed memfd execution (including attempts without observed success), or execution followed by a successful unlink of the same reconstructed filesystem identity. Memfd creation or writing alone does not trigger a finding. Inspect the report's evidence quality and full graph/timeline for other observed activity. Zero findings is not proof of a clean host, and zero reported losses is not universal coverage. Collection must already be active during the relevant activity.
+
+See [manual case operations](docs/operations.md) and [offline report interpretation](docs/report.md).
+
+## Source build requirements
+
+Developers building locally need Linux x86_64 with BTF, Clang (16 or newer recommended), GCC, libbpf and pkg-config. See [Debian packaging](docs/install.md) and [Arch packaging](packaging/arch/README.md).
 
 ## Building
 
@@ -109,7 +135,7 @@ To clean build artifacts:
 make clean
 ```
 
-## Usage
+## Developer usage (low-level binaries)
 
 For the initial release's private case workflow, see [Manual case operations](docs/operations.md). The wrapper provides preflight, foreground capture and strict offline replay; the underlying CLI remains available below.
 
@@ -169,11 +195,19 @@ Reconstruct provenance graphs offline from the saved `.evid` file without requir
 
 ## Portable investigation reports
 
-Generate an offline interactive HTML report with reusable machine-readable findings and focused indicator graph:
+Generate an offline interactive HTML report with reusable machine-readable findings and focused indicator graph. For installed packages:
 
 ```sh
-python3 tools/mnemosyne.py report <case-directory>
+mnemosyne-forensics report "$HOME/mnemosyne-cases/case-XXXXXXXX"
 ```
+
+For source checkouts, after building replay:
+
+```sh
+python3 tools/mnemosyne.py report "$HOME/mnemosyne-cases/case-XXXXXXXX"
+```
+
+Replace the example case name with the actual case directory.
 
 Open the printed report.html path in a modern browser. Verify derived artifacts with `sha256sum -c SHA256SUMS` inside the report directory. See [Offline investigation reports](docs/report.md) for scope and usage.
 
