@@ -315,7 +315,7 @@ static void run_suite_4_concurrency(void)
 int main(void)
 {
     printf("=================================================================\n");
-    printf("=== EphimTrace Release Qualification 01: Descriptor Lifecycle ===\n");
+    printf("=== Mnemosyne Release Qualification 01: Descriptor Lifecycle ===\n");
     printf("=================================================================\n");
     printf("[INIT] Workload Process PID: %d, TID: %d\n", getpid(), (pid_t)syscall(SYS_gettid));
 

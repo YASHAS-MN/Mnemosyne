@@ -1382,7 +1382,7 @@ static void test_loss_counter_parsing_and_consistency(void) {
 }
 
 int main(void) {
-    printf("=== Starting EphimTrace Collection-First Integration & Reliability Tests ===\n");
+    printf("=== Starting Mnemosyne Collection-First Integration & Reliability Tests ===\n");
     cleanup_files();
 
     test_writer_and_records();

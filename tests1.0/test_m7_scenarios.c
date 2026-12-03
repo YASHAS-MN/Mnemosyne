@@ -446,7 +446,7 @@ static int generate_and_export_forensic_dag(uint32_t parent_pid, uint32_t child_
 int main(void)
 {
     printf("=================================================================\n");
-    printf("=== EphimTrace Milestone 7: Attack Scenario Benchmarking Suite ===\n");
+    printf("=== Mnemosyne Milestone 7: Attack Scenario Benchmarking Suite ===\n");
     printf("=================================================================\n");
 
     if (load_elf_payload() != 0) {
@@ -480,6 +480,6 @@ int main(void)
         return 1;
     }
 
-    printf("\n=== EphimTrace Milestone 7 Scenario Suite: All 3 Scenarios Passed ===\n\n");
+    printf("\n=== Mnemosyne Milestone 7 Scenario Suite: All 3 Scenarios Passed ===\n\n");
     return 0;
 }

@@ -41,7 +41,7 @@ static void *noise_worker_thread(void *arg)
 int main(void)
 {
     printf("\n=================================================================\n");
-    printf("=== EphimTrace Milestone 6 Phase 2: Subgraph Filtering & Timeline ===\n");
+    printf("=== Mnemosyne Milestone 6 Phase 2: Subgraph Filtering & Timeline ===\n");
     printf("=================================================================\n");
 
     /* 1. Initialize Provenance Engine */
@@ -356,6 +356,6 @@ int main(void)
     /* Teardown */
     prov_graph_free(&filtered);
     prov_engine_destroy();
-    printf("\n=== EphimTrace Milestone 6 Phase 2: All Filtering & Timeline Tests Passed! ===\n\n");
+    printf("\n=== Mnemosyne Milestone 6 Phase 2: All Filtering & Timeline Tests Passed! ===\n\n");
     return 0;
 }

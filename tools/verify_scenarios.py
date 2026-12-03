@@ -176,7 +176,7 @@ def verify_timeline_md(timeline_path, matched_chain):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="EphimTrace Forensic Verification Script"
+        description="Mnemosyne Forensic Verification Script"
     )
     parser.add_argument(
         "--json", default="ephimtrace_dag.json", help="Path to ephimtrace_dag.json"
@@ -189,7 +189,7 @@ def main():
     args = parser.parse_args()
 
     print("=================================================================")
-    print("=== EphimTrace Milestone 7: Automated Forensic Verification   ===")
+    print("=== Mnemosyne Milestone 7: Automated Forensic Verification   ===")
     print("=================================================================")
 
     json_ok, matched_chain = verify_dag_json(args.json)
