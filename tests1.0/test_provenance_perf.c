@@ -405,7 +405,7 @@ static struct trial_result run_single_trial(const char *evid_path, size_t scale,
 int main(void)
 {
     printf("=================================================================\n");
-    printf("  EphimTrace Provenance Benchmark 01 — Computational Performance \n");
+    printf("  Mnemosyne Provenance Benchmark 01 — Computational Performance \n");
     printf("=================================================================\n");
     printf("Protocol: 4 Scales [1K, 10K, 100K, 1M], 5 Repetitions per Scale\n");
     printf("Execution: Isolated child process per trial (Accurate Peak RSS)\n");

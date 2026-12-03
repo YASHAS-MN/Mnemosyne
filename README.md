@@ -1,6 +1,6 @@
 # MNEMOSYNE
 
-Formerly EphimTrace. The supported interface is the terminal CLI and self-contained offline HTML investigation report; the experimental 3D GUI has been retired. Historical research documents are indexed in [Research archive](docs/archive/README.md).
+Formerly EphimTrace. Legacy internal identifiers and historical research references are retained for compatibility and reproducibility. The supported interface is the terminal CLI and self-contained offline HTML investigation report; the experimental 3D GUI has been retired. Historical research documents are indexed in [Research archive](docs/archive/README.md).
 
 A Linux forensic-readiness and offline provenance research tool for observed memory-backed and unlinked executable activity. Collection must be active when the relevant activity occurs. See [release scope and gates](RELEASE_ROADMAP.md).
 

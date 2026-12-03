@@ -445,7 +445,7 @@ static bool test_control_5_storage_bound_exhaustion(void)
 int main(void)
 {
     printf("=================================================================\n");
-    printf("   EphimTrace Benchmark 01 — Bounded Failure Controls & Resilience\n");
+    printf("   Mnemosyne Benchmark 01 — Bounded Failure Controls & Resilience\n");
     printf("=================================================================\n");
     setup_test_dir();
 

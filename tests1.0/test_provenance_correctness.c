@@ -718,7 +718,7 @@ static struct metric_tracker test_remediation_regressions(void)
 int main(void)
 {
     printf("=================================================================\n");
-    printf("   EphimTrace Provenance Benchmark 01 — Correctness Evaluation   \n");
+    printf("   Mnemosyne Provenance Benchmark 01 — Correctness Evaluation   \n");
     printf("=================================================================\n");
     printf("Matching Methodology: Exact typed, directed entity & multiplicity\n");
     printf("Precision = TP / (TP + FP)  |  Recall = TP / (TP + FN)\n");

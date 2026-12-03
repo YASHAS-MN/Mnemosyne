@@ -7,7 +7,7 @@
 
 int main(void)
 {
-    printf("\n=== EphimTrace Sequential Process Lifecycle Test ===\n");
+    printf("\n=== Mnemosyne Sequential Process Lifecycle Test ===\n");
     printf("[PID-TEST] Spawning sequential short-lived child processes...\n");
     printf("[PID-TEST] Note: In modern Linux systems with high pid_max, sequential forks\n");
     printf("           receive distinct incrementing PIDs unless system-wide PID recycling occurs.\n");

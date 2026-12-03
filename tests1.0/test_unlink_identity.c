@@ -35,7 +35,7 @@ int main(void)
 
     get_mount_ns_id(&mnt_ns);
 
-    printf("\n=== EphimTrace Unlink & Unlinkat File Identity & Completion Test ===\n");
+    printf("\n=== Mnemosyne Unlink & Unlinkat File Identity & Completion Test ===\n");
     printf("[TEST] Process PID: %d, TID: %d, MountNS: %u\n", getpid(), (int)getpid(), mnt_ns);
     fflush(stdout);
 

@@ -30,7 +30,7 @@ int main(void)
     get_mount_ns_id(&mnt_ns);
 
     printf("\n======================================================================\n");
-    printf("   EphimTrace Syscall-to-VFS Pathname Correlation Test Suite\n");
+    printf("   Mnemosyne Syscall-to-VFS Pathname Correlation Test Suite\n");
     printf("======================================================================\n");
     printf("[SUITE] PID: %d, TID: %d, MountNS: %u\n\n", getpid(), (int)getpid(), mnt_ns);
     fflush(stdout);

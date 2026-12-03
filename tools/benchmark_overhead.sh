@@ -15,7 +15,7 @@ LOADER_LOG="/tmp/ephim_loader_bench.log"
 CHURN_BIN="${ROOT_DIR}/build/churn_workload"
 
 echo "================================================================="
-echo "=== EphimTrace Milestone 7: Performance & Stress Benchmark   ==="
+echo "=== Mnemosyne Milestone 7: Performance & Stress Benchmark   ==="
 echo "================================================================="
 echo "[CONFIG] Iterations: ${ITERATIONS}"
 echo "[CONFIG] Root directory: ${ROOT_DIR}"
@@ -30,7 +30,7 @@ fi
 LOADER_RUNNING=0
 LOADER_PID=0
 
-echo -n "[LOADER] Starting EphimTrace monitor (build/loader -v)... "
+echo -n "[LOADER] Starting Mnemosyne monitor (build/loader -v)... "
 rm -f "${LOADER_LOG}"
 
 # Check if loader can run directly or with sudo
@@ -118,7 +118,7 @@ fi
 
 echo ""
 echo "================================================================="
-echo "=== EphimTrace Performance & Overhead Benchmark Summary       ==="
+echo "=== Mnemosyne Performance & Overhead Benchmark Summary       ==="
 echo "================================================================="
 printf "| %-30s | %-28s |\n" "Metric" "Observed Value"
 echo "|--------------------------------|------------------------------|"

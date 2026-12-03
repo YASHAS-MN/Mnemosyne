@@ -163,7 +163,7 @@ int main(void)
     pid_t tid = (pid_t)syscall(SYS_gettid);
 
     printf("\n=================================================================\n");
-    printf("=== EphimTrace Milestone M2.5: Integration & Stress Validation ===\n");
+    printf("=== Mnemosyne Milestone M2.5: Integration & Stress Validation ===\n");
     printf("=================================================================\n");
     printf("[INIT] Master PID: %d, TID: %d\n\n", pid, tid);
 

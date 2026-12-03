@@ -114,7 +114,7 @@ int main(int argc, char *argv[])
     get_mount_ns_id(&mnt_ns);
 
     printf("\n=================================================================\n");
-    printf("=== EphimTrace Milestone M2.5: Unlinked Regular-ELF Execution ===\n");
+    printf("=== Mnemosyne Milestone M2.5: Unlinked Regular-ELF Execution ===\n");
     printf("=================================================================\n");
     printf("[INIT] Parent PID: %d, TID: %d, MountNS: %u\n\n", parent_pid, parent_tid, mnt_ns);
 

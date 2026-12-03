@@ -283,7 +283,7 @@ int main(void)
     pid_t parent_pid = getpid();
 
     printf("\n=======================================================\n");
-    printf("=== EphimTrace Milestone 6: Provenance DAG Test ===\n");
+    printf("=== Mnemosyne Milestone 6: Provenance DAG Test ===\n");
     printf("=======================================================\n");
     printf("[INIT] Master PID: %d\n\n", parent_pid);
 
@@ -381,6 +381,6 @@ int main(void)
     /* Also execute the in-memory engine validation */
     test_engine_synthetic_dag();
 
-    printf("\n=== EphimTrace Milestone 6 DAG Test: All Assertions Passed ===\n\n");
+    printf("\n=== Mnemosyne Milestone 6 DAG Test: All Assertions Passed ===\n\n");
     return 0;
 }

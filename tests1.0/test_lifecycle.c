@@ -36,7 +36,7 @@ int main(void)
     pid_t main_tid = gettid_sys();
     pthread_t t1, t2;
 
-    printf("\n=== EphimTrace Lifecycle Test Harness ===\n");
+    printf("\n=== Mnemosyne Lifecycle Test Harness ===\n");
     printf("[TEST] Stage 1: Main process alive (PID=%d, TID=%d)\n", main_pid, main_tid);
     fflush(stdout);
 

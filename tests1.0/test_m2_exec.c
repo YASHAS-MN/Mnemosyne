@@ -27,7 +27,7 @@ int main(void)
     pid_t tid = (pid_t)syscall(SYS_gettid);
 
     printf("\n=======================================================\n");
-    printf("=== EphimTrace Milestone M2.4: Execution Provenance ===\n");
+    printf("=== Mnemosyne Milestone M2.4: Execution Provenance ===\n");
     printf("=======================================================\n");
     printf("[INIT] Process PID: %d, TID: %d\n\n", pid, tid);
 

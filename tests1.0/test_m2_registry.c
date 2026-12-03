@@ -22,7 +22,7 @@ int main(void)
     pid_t tid = (pid_t)syscall(SYS_gettid);
 
     printf("\n=======================================================\n");
-    printf("=== EphimTrace Milestone M2.1: Object Registry Tests ===\n");
+    printf("=== Mnemosyne Milestone M2.1: Object Registry Tests ===\n");
     printf("=======================================================\n");
     printf("[INIT] Process PID: %d, TID: %d\n\n", pid, tid);
 
